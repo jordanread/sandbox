@@ -170,6 +170,7 @@ services:
 
   audiobookshelf:
     image: ghcr.io/advplyr/audiobookshelf:latest
+    container_name: audiobookshelf
     restart: unless-stopped
     ports:
       - '127.0.0.1:8096:80'
@@ -180,6 +181,7 @@ services:
 
   calibre-web:
     image: lscr.io/linuxserver/calibre-web:latest
+    container_name: calibre-web
     restart: unless-stopped
     ports:
       - '127.0.0.1:8083:8083'
@@ -191,15 +193,6 @@ services:
       - /mnt/20tb/Backups/calibre-web/config:/config
       - /mnt/20tb/EBooks:/books
 
-  tiddlywiki:
-    image: node:18-alpine
-    restart: unless-stopped
-    working_dir: /wiki
-    command: sh -c "npm install -g tiddlywiki && tiddlywiki /wiki --listen host=0.0.0.0 port=8088"
-    ports:
-      - '127.0.0.1:8088:8088'
-    volumes:
-      - /mnt/20tb/Documents/TiddlyWiki:/wiki
 EOF
 
 ################################################
@@ -207,6 +200,7 @@ EOF
 #	I have some changes to make to the tiddlywiki container. There is not going to be just a single tiddlywiki, but a lot of them. I will create a script in that directory, and use it in the docker compose.
 #
 ################################################
+
 # ---------------------------------------
 # 9. Media systemd service
 # ---------------------------------------
@@ -240,31 +234,7 @@ else
   echo "Media drive not mounted — skipping media stack startup."
 fi
 
-# ---------------------------------------
-# 10. MOTD Timezone Check
-# ---------------------------------------
-echo ""
-echo "Setting up MOTD timezone checker..."
 
-sudo tee /etc/update-motd.d/99-timezone-check > /dev/null <<'EOF'
-#!/bin/bash
-
-CURRENT=$(timedatectl show --property=Timezone --value 2>/dev/null)
-DETECTED=$(curl -s https://ipapi.co/timezone 2>/dev/null)
-
-if [ -n "$DETECTED" ] && [ "$CURRENT" != "$DETECTED" ]; then
-  echo ""
-  echo "⚠ Timezone mismatch detected"
-  echo "Configured : $CURRENT"
-  echo "Detected   : $DETECTED (via IP, may reflect VPN)"
-  echo ""
-  echo "If this is due to VPN usage, you can ignore this."
-  echo "Otherwise, update with:"
-  echo "  sudo timedatectl set-timezone $DETECTED"
-fi
-EOF
-
-sudo chmod +x /etc/update-motd.d/99-timezone-check
 
 # ---------------------------------------
 # DONE

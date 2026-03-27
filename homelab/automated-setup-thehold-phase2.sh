@@ -168,6 +168,34 @@ EOF
 sudo systemctl restart smbd nmbd
 sudo systemctl enable smbd nmbd
 
+
+# ---------------------------------------
+# IMPORTED: 10. MOTD Timezone Check - PITA to bother during install. Maybe move to phase 3.
+# ---------------------------------------
+echo ""
+echo "Setting up MOTD timezone checker..."
+
+sudo tee /etc/update-motd.d/99-timezone-check > /dev/null <<'EOF'
+#!/bin/bash
+
+CURRENT=$(timedatectl show --property=Timezone --value 2>/dev/null)
+DETECTED=$(curl -s https://ipapi.co/timezone 2>/dev/null)
+
+if [ -n "$DETECTED" ] && [ "$CURRENT" != "$DETECTED" ]; then
+  echo ""
+  echo "⚠ Timezone mismatch detected"
+  echo "Configured : $CURRENT"
+  echo "Detected   : $DETECTED (via IP, may reflect VPN)"
+  echo ""
+  echo "If this is due to VPN usage, you can ignore this."
+  echo "Otherwise, update with:"
+  echo "  sudo timedatectl set-timezone $DETECTED"
+fi
+EOF
+
+sudo chmod +x /etc/update-motd.d/99-timezone-check
+
+
 # ---------------------------------------
 # DONE
 # ---------------------------------------
