@@ -202,6 +202,11 @@ services:
       - /mnt/20tb/Documents/TiddlyWiki:/wiki
 EOF
 
+################################################
+#
+#	I have some changes to make to the tiddlywiki container. There is not going to be just a single tiddlywiki, but a lot of them. I will create a script in that directory, and use it in the docker compose.
+#
+################################################
 # ---------------------------------------
 # 9. Media systemd service
 # ---------------------------------------
