@@ -6,7 +6,7 @@ echo " TheHold Phase 2 Setup 🚀"
 echo "======================================="
 
 # ---------------------------------------
-# 1. Variables (Interactive)
+# 1. Variables (Interactive) - THIS MIGHT NOT WORK. GOTTA TEST ON CLEAN INSTALL.
 # ---------------------------------------
 echo ""
 read -p "Enter your domain (default: hold.flomads): " DOMAIN
@@ -133,7 +133,7 @@ sudo smbpasswd -a $SMB_USER
 sudo tee /etc/samba/smb.conf > /dev/null <<EOF
 [global]
  workgroup = WORKGROUP
- server string = TheHold
+ server string = TheHoldn
  netbios name = THEHOLD
  security = user
  map to guest = bad user
