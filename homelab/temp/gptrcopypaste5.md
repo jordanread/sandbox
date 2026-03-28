@@ -101,3 +101,4 @@ Later, if you make a **custom image**, TiddlyWiki installation is baked in, so c
 If you like, I can now put together the **full docker-compose.yml** for your TiddlyWiki container setup, ready to run `run-wikis.sh` with ports, dynamic discovery, logging, and Caddy integration.
 
 Do you want me to do that next?
+	
