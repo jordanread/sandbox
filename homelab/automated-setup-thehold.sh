@@ -89,7 +89,7 @@ echo "Available drives:"
 lsblk -f
 
 echo ""
-read -p "Enter UUID of external drive (or leave blank to skip): " DRIVE_UUID
+read -p "Enter UUID of external drive (or leave blank to skip - assumes ext4, be careful!): " DRIVE_UUID
 
 if [[ -n "$DRIVE_UUID" ]]; then
   sudo mkdir -p /mnt/20tb
@@ -122,7 +122,7 @@ sudo ufw --force enable
 # 7. Core Docker Compose
 # ---------------------------------------
 echo ""
-echo "Creating core docker-compose..."
+echo "Creating core (mission-critical) docker-compose..."
 
 cat <<EOF > /opt/thehold/core/docker-compose.yml
 services:
@@ -163,7 +163,7 @@ docker compose -f /opt/thehold/core/docker-compose.yml up -d
 # 8. Media Docker Compose
 # ---------------------------------------
 echo ""
-echo "Creating media docker-compose..."
+echo "Creating media (requires external storage) docker-compose..."
 
 cat <<EOF > /opt/thehold/media/docker-compose.yml
 services:
