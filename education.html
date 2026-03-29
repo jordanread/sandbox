@@ -1,33 +1,600 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Education</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cannabis Growing Education – The Grow Guy</title>
+  <meta name="description" content="Complete cannabis cultivation education from soil prep to curing and extraction. Learn every stage of the grow cycle." />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="../images/logo.jpeg" />
 </head>
 <body>
-<header>
-  <img src="assets/logo2.png" alt="The Grow Guy Logo" style="max-width:200px;">
-  <h1>TheGrowGuy.com</h1>
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="education.html">Education</a>
-    <a href="genetics.html">Genetics</a>
-    <a href="timeline.html">Timeline</a>
-    <a href="diary.html">Diary</a>
-    <a href="testimonials.html">Testimonials</a>
-  </nav>
-</header>
-<section>
-  <h2>Full Growing Education</h2>
-  <div class="placeholder">[Image]</div>
-  <div class="card"><h3>Soil vs Hydro</h3><p>Soil is forgiving. Hydro is faster and higher yield.</p></div>
-  <div class="card"><h3>Vegetative</h3><p>18h light cycle, nitrogen focus.</p></div>
-  <div class="card"><h3>Flowering</h3><p>12/12 light cycle, bloom nutrients.</p></div>
-  <div class="card"><h3>Harvest & Cure</h3><p>Slow drying and curing preserves terpenes.</p></div>
-  <div class="card"><h3>Extraction</h3><p>Dry sift, hash, solvent methods.</p></div>
-  <div class="card"><h3>Dosage</h3><p>Start low, go slow.</p></div>
+
+<div class="disclaimer-bar">
+  ⚠️ Educational content only. Verify cannabis cultivation laws in your jurisdiction before proceeding.
+</div>
+
+<nav>
+  <a href="../index.html" class="nav-logo">
+    <img src="../images/logo.jpeg" alt="The Grow Guy" />
+    <span>TheGrowGuy.com</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="education.html" class="active">Education</a></li>
+    <li><a href="genetics.html">Genetics</a></li>
+    <li><a href="grow-diary.html">Grow Diary</a></li>
+    <li><a href="timeline.html">Timeline</a></li>
+    <li><a href="medicinal.html">Medicinal</a></li>
+    <li><a href="consulting.html" class="nav-cta">Get Consulting</a></li>
+  </ul>
+  <div class="hamburger"><span></span><span></span><span></span></div>
+</nav>
+
+<div class="page-hero">
+  <h1>Cannabis <span>Cultivation</span> Education</h1>
+  <p>Everything you need to know — from your first seedling to your last jar. Comprehensive, practical, and science-backed.</p>
+</div>
+
+<div class="breadcrumb">
+  <div class="container">
+    <a href="../index.html">Home</a>
+    <span>›</span>
+    <span style="color:rgba(255,255,255,0.6)">Education</span>
+  </div>
+</div>
+
+<!-- TABLE OF CONTENTS -->
+<section style="padding:2.5rem 2rem">
+  <div class="container">
+    <div class="card" style="background:var(--green-deep);color:white">
+      <h3 style="color:var(--green-neon);margin-bottom:1rem;font-family:'Lobster',cursive;font-size:1.5rem">📋 On This Page</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.5rem">
+        <a href="#growing-mediums" style="color:rgba(255,255,255,0.75);text-decoration:none;padding:0.4rem 0;border-bottom:1px solid rgba(255,255,255,0.1);transition:color 0.2s" onmouseover="this.style.color='#a8e063'" onmouseout="this.style.color='rgba(255,255,255,0.75)'">🌍 Growing Mediums</a>
+        <a href="#germination" style="color:rgba(255,255,255,0.75);text-decoration:none;padding:0.4rem 0;border-bottom:1px solid rgba(255,255,255,0.1)" onmouseover="this.style.color='#a8e063'" onmouseout="this.style.color='rgba(255,255,255,0.75)'">🌱 Germination & Seedling</a>
+        <a href="#veg" style="color:rgba(255,255,255,0.75);text-decoration:none;padding:0.4rem 0;border-bottom:1px solid rgba(255,255,255,0.1)" onmouseover="this.style.color='#a8e063'" onmouseout="this.style.color='rgba(255,255,255,0.75)'">🌿 Vegetative Stage</a>
+        <a href="#flower" style="color:rgba(255,255,255,0.75);text-decoration:none;padding:0.4rem 0;border-bottom:1px solid rgba(255,255,255,0.1)" onmouseover="this.style.color='#a8e063'" onmouseout="this.style.color='rgba(255,255,255,0.75)'">🌺 Flowering Stage</a>
+        <a href="#lighting" style="color:rgba(255,255,255,0.75);text-decoration:none;padding:0.4rem 0;border-bottom:1px solid rgba(255,255,255,0.1)" onmouseover="this.style.color='#a8e063'" onmouseout="this.style.color='rgba(255,255,255,0.75)'">💡 Lighting</a>
+        <a href="#nutrients" style="color:rgba(255,255,255,0.75);text-decoration:none;padding:0.4rem 0;border-bottom:1px solid rgba(255,255,255,0.1)" onmouseover="this.style.color='#a8e063'" onmouseout="this.style.color='rgba(255,255,255,0.75)'">🧪 Nutrients & pH</a>
+        <a href="#pests" style="color:rgba(255,255,255,0.75);text-decoration:none;padding:0.4rem 0;border-bottom:1px solid rgba(255,255,255,0.1)" onmouseover="this.style.color='#a8e063'" onmouseout="this.style.color='rgba(255,255,255,0.75)'">🐛 Pests & Disease</a>
+        <a href="#harvest" style="color:rgba(255,255,255,0.75);text-decoration:none;padding:0.4rem 0;border-bottom:1px solid rgba(255,255,255,0.1)" onmouseover="this.style.color='#a8e063'" onmouseout="this.style.color='rgba(255,255,255,0.75)'">✂️ Harvest & Drying</a>
+        <a href="#curing" style="color:rgba(255,255,255,0.75);text-decoration:none;padding:0.4rem 0;border-bottom:1px solid rgba(255,255,255,0.1)" onmouseover="this.style.color='#a8e063'" onmouseout="this.style.color='rgba(255,255,255,0.75)'">🫙 Curing</a>
+        <a href="#extraction" style="color:rgba(255,255,255,0.75);text-decoration:none;padding:0.4rem 0" onmouseover="this.style.color='#a8e063'" onmouseout="this.style.color='rgba(255,255,255,0.75)'">⚗️ Extraction</a>
+      </div>
+    </div>
+  </div>
 </section>
-<footer><p>© 2026</p></footer>
+
+<!-- GROWING MEDIUMS -->
+<section id="growing-mediums">
+  <div class="container">
+    <span class="section-label" id="methods">🌍 Growing Mediums</span>
+    <h2 class="section-title">Choose Your Growing Medium</h2>
+    <p class="section-sub">Your choice of medium shapes everything: watering frequency, nutrient delivery, pH management, and flavor profile. There's no universal "best" — only what's best for your goals.</p>
+
+    <div class="grid-2" style="margin-bottom:2rem">
+      <div class="card">
+        <span class="card-icon">🌍</span>
+        <h3>Soil Growing</h3>
+        <div class="prose">
+          <p><strong>Best for:</strong> Beginners, organic grows, terpene expression</p>
+          <p>Soil is the most forgiving medium. A quality potting mix acts as a buffer against pH swings and minor nutrient imbalances. Living soil — amended with worm castings, mycorrhizae, kelp, and bat guano — creates a rich microbial ecosystem that feeds the plant naturally.</p>
+          <h3>Key Tips</h3>
+          <ul>
+            <li>Use a well-draining mix with ~30% perlite for aeration</li>
+            <li>Water when the top 1–2 inches are dry (lift-pot method)</li>
+            <li>pH should be 6.0–7.0 for soil (6.2–6.8 ideal)</li>
+            <li>Super-soil grows can go nearly nutrient-free for weeks</li>
+          </ul>
+          <p><strong>Recommended Brands:</strong> Fox Farm Ocean Forest, Roots Organics, Pro-Mix BX</p>
+        </div>
+      </div>
+      <div class="card">
+        <span class="card-icon">💧</span>
+        <h3>Hydroponics (DWC/RDWC)</h3>
+        <div class="prose">
+          <p><strong>Best for:</strong> Speed, yield maximization, experienced growers</p>
+          <p>Deep Water Culture suspends roots in an oxygenated, nutrient-rich reservoir. Plants grow up to 30–50% faster than soil because nutrients are delivered directly and oxygen is abundant. RDWC (recirculating) systems allow you to manage a central reservoir for multiple plants.</p>
+          <h3>Key Tips</h3>
+          <ul>
+            <li>Maintain water temperature at 65–72°F to prevent root rot</li>
+            <li>pH: 5.5–6.5, check daily in early stages</li>
+            <li>Use an air pump rated 2–3x your reservoir volume</li>
+            <li>Change reservoir water every 7–10 days during veg</li>
+          </ul>
+          <p><strong>Recommended Brands:</strong> Current Culture H2O, General Hydroponics</p>
+        </div>
+      </div>
+      <div class="card">
+        <span class="card-icon">🪨</span>
+        <h3>Coco Coir</h3>
+        <div class="prose">
+          <p><strong>Best for:</strong> Growers wanting hydro performance with soil forgiveness</p>
+          <p>Coco coir is made from coconut husks. It's inert (no natural nutrients), so you control feeding precisely — but it holds moisture and air simultaneously better than most other mediums. It's the go-to of many professional indoor growers.</p>
+          <h3>Key Tips</h3>
+          <ul>
+            <li>Always buffer/rinse coco before use to remove excess sodium</li>
+            <li>pH: 5.8–6.2 — tighter range than soil</li>
+            <li>Water daily or twice daily at peak flower</li>
+            <li>Cal-Mag supplementation is essential — coco binds calcium</li>
+          </ul>
+          <p><strong>Recommended Products:</strong> Canna Coco, BioBizz Coco, Plagron</p>
+        </div>
+      </div>
+      <div class="card">
+        <span class="card-icon">🌬️</span>
+        <h3>Aeroponics</h3>
+        <div class="prose">
+          <p><strong>Best for:</strong> Advanced growers, maximum velocity grows</p>
+          <p>Roots hang in an enclosed chamber and are misted with nutrient solution every few minutes. Maximum oxygen exposure drives explosive root and vegetative growth. Low-pressure aeroponics is more beginner-accessible; high-pressure systems are used by commercial operations chasing world-record yields.</p>
+          <h3>Key Tips</h3>
+          <ul>
+            <li>Nozzle clogging is the #1 failure point — use filtered water</li>
+            <li>pH: 5.5–6.2, EC: start at 0.6 and ramp to 2.0</li>
+            <li>Keep root zone dark and at 68–72°F</li>
+            <li>Have backup pumps — any failure can kill plants in hours</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <div class="info-title">📊 Quick Comparison</div>
+      <table class="styled-table">
+        <thead><tr><th>Medium</th><th>Difficulty</th><th>Yield Potential</th><th>Flavor Quality</th><th>Cost</th></tr></thead>
+        <tbody>
+          <tr><td>Soil (amended)</td><td>⭐ Easy</td><td>⭐⭐⭐ Good</td><td>⭐⭐⭐⭐⭐ Excellent</td><td>💲 Low</td></tr>
+          <tr><td>Coco Coir</td><td>⭐⭐ Moderate</td><td>⭐⭐⭐⭐ Great</td><td>⭐⭐⭐⭐ Very Good</td><td>💲💲 Moderate</td></tr>
+          <tr><td>DWC Hydro</td><td>⭐⭐⭐ Advanced</td><td>⭐⭐⭐⭐⭐ Excellent</td><td>⭐⭐⭐ Good</td><td>💲💲💲 Higher</td></tr>
+          <tr><td>Aeroponics</td><td>⭐⭐⭐⭐ Expert</td><td>⭐⭐⭐⭐⭐ Maximum</td><td>⭐⭐⭐ Good</td><td>💲💲💲💲 Highest</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- GERMINATION -->
+<section id="germination" class="bg-earth">
+  <div class="container">
+    <span class="section-label">🌱 Stage 1</span>
+    <h2 class="section-title">Germination & Seedling Stage</h2>
+    <p class="section-sub">The first 2–3 weeks set the foundation for your entire grow. Gentle conditions and patience are key.</p>
+    <div class="grid-2">
+      <div class="prose">
+        <h2>Germination Methods</h2>
+        <h3>Paper Towel Method (Recommended for Beginners)</h3>
+        <p>Place seeds between two damp paper towels inside a sealed bag or container. Keep in a dark, warm spot (75–80°F). Check every 12 hours. Seeds typically crack and show a taproot within 24–72 hours. Once the taproot is 0.5–1 cm, carefully transfer to your medium, taproot facing down, about 1 cm deep.</p>
+        <h3>Direct Sow</h3>
+        <p>Plant directly into a moist, airy seedling mix. Make a hole ~1cm deep with a pencil, drop seed in, cover lightly. Don't water heavily — just keep the top layer moist with a spray bottle. Germination occurs in 3–7 days.</p>
+        <h3>Jiffy Pellets / Rockwool</h3>
+        <p>Pre-soak Jiffy pellets or rockwool cubes in pH-adjusted water (5.8 for rockwool, 6.0 for Jiffy). Insert seed, place under a humidity dome, and maintain 75–80°F. Ideal transition to hydro systems.</p>
+
+        <h2>Seedling Stage (Days 1–21)</h2>
+        <p>Once the seed cracks and the first round "cotyledon" leaves emerge, your seedling begins photosynthesis. During this stage:</p>
+        <ul>
+          <li>Light: 18/6 cycle, CFL or T5 — 2–4 inches above canopy</li>
+          <li>Temperature: 72–80°F, Humidity: 65–70%</li>
+          <li>Water: Only when medium dries slightly — overwatering is the #1 killer</li>
+          <li>No nutrients for first 10–14 days in amended soil</li>
+          <li>First true "serrated" leaves appear around Day 5–7</li>
+        </ul>
+      </div>
+      <div>
+        <img src="https://images.unsplash.com/photo-1589244159943-460088ed5c83?w=600&q=80" alt="Cannabis seedling" style="width:100%;border-radius:16px;height:220px;object-fit:cover;margin-bottom:1.5rem" />
+        <div class="info-box warning">
+          <div class="info-title">⚠️ Most Common Seedling Mistakes</div>
+          <ul style="padding-left:1.2rem;color:var(--text-light)">
+            <li style="margin-bottom:0.4rem">Overwatering — roots need oxygen, not a swamp</li>
+            <li style="margin-bottom:0.4rem">Lights too far — causes stretching and weak stems</li>
+            <li style="margin-bottom:0.4rem">Feeding too early — seedling soil holds enough for 2 weeks</li>
+            <li style="margin-bottom:0.4rem">Low humidity — seedlings absorb water through leaves initially</li>
+            <li>Temperature swings — keep environment stable</li>
+          </ul>
+        </div>
+        <div class="info-box" style="margin-top:1rem">
+          <div class="info-title">💡 Pro Tip: Seedling Humidity Dome</div>
+          <p style="color:var(--text-light);font-size:0.95rem">Cut a clear plastic bottle in half and place it over your seedling for the first 5–7 days. This creates a micro-greenhouse, maintaining 70%+ humidity without a commercial dome.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VEGETATIVE -->
+<section id="veg">
+  <div class="container">
+    <span class="section-label">🌿 Stage 2</span>
+    <h2 class="section-title">Vegetative Stage</h2>
+    <p class="section-sub">The veg stage is where your plant builds its frame. Duration is fully in your hands — most indoor growers run 4–8 weeks of veg.</p>
+    <div class="grid-2">
+      <div class="prose">
+        <h2>What Happens in Veg</h2>
+        <p>During the vegetative stage (triggered by 18+ hours of daily light), your plant focuses entirely on root and structural development. It builds the "scaffolding" that will support its future flowers. Vigorous veg growth translates directly to heavier harvests.</p>
+        <h3>Training Techniques</h3>
+        <p><strong>LST (Low-Stress Training):</strong> Gently bend and tie branches outward to open up the canopy. Creates multiple colas, increases light penetration, and dramatically improves yields without damaging the plant.</p>
+        <p><strong>Topping:</strong> Cut the main growing tip above the 4th or 5th node to create two main colas instead of one. Repeat to create 4, 8, or 16 even top colas.</p>
+        <p><strong>FIMming:</strong> Pinch rather than fully cut the growing tip. Less precise than topping but can create 4 new tops from a single FIM.</p>
+        <p><strong>SCROG (Screen of Green):</strong> Weave branches through a horizontal screen. Maximum light exposure, extremely even canopy, excellent for hydro grows.</p>
+        <p><strong>Lollipopping:</strong> Remove lower branches and bud sites that won't receive direct light. Directs all energy to top colas.</p>
+
+        <h3>Environmental Targets (Veg)</h3>
+        <ul>
+          <li>Temp (lights on): 72–82°F | Lights off: 60–70°F</li>
+          <li>Relative humidity: 50–70%</li>
+          <li>CO₂: Ambient (400ppm) or supplemented (800–1200ppm)</li>
+          <li>VPD: 0.8–1.2 kPa</li>
+        </ul>
+      </div>
+      <div>
+        <img src="https://images.unsplash.com/photo-1603909223878-c91c4e56e47e?w=600&q=80" alt="Cannabis vegetative growth" style="width:100%;border-radius:16px;height:240px;object-fit:cover;margin-bottom:1.5rem" />
+        <div class="card" style="background:var(--green-deep);color:white">
+          <h3 style="color:var(--green-neon)">Veg Quick Reference</h3>
+          <table style="width:100%;font-size:0.88rem;border-collapse:collapse">
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.1)">
+              <td style="padding:0.5rem 0;color:rgba(255,255,255,0.7)">Light Cycle</td>
+              <td style="padding:0.5rem 0;color:white;font-weight:700">18/6 or 20/4</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.1)">
+              <td style="padding:0.5rem 0;color:rgba(255,255,255,0.7)">Duration</td>
+              <td style="padding:0.5rem 0;color:white;font-weight:700">4–12 weeks</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.1)">
+              <td style="padding:0.5rem 0;color:rgba(255,255,255,0.7)">Nitrogen</td>
+              <td style="padding:0.5rem 0;color:white;font-weight:700">High (NPK: 3-1-2)</td>
+            </tr>
+            <tr>
+              <td style="padding:0.5rem 0;color:rgba(255,255,255,0.7)">Top at</td>
+              <td style="padding:0.5rem 0;color:white;font-weight:700">Node 4–6</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FLOWERING -->
+<section id="flower" class="bg-earth">
+  <div class="container">
+    <span class="section-label">🌺 Stage 3</span>
+    <h2 class="section-title">The Flowering Stage</h2>
+    <p class="section-sub">The most exciting stage. 8–12 weeks of watching resin-covered buds develop into everything you've been working toward.</p>
+    <div class="grid-2">
+      <div class="prose">
+        <h2>Triggering & Early Flower (Weeks 1–3)</h2>
+        <p>Switch to 12/12 light cycle (12 hours on, 12 hours off). The plant perceives this as the onset of fall and begins producing flowers. During the first two weeks, the plant undergoes the "stretch" — often doubling or tripling in height. Plan for this!</p>
+        <p>Pre-flowers appear at the nodes. Look for white pistils (female) — these are what you want. Remove any males immediately to prevent pollination unless you're breeding.</p>
+
+        <h2>Mid Flower (Weeks 3–7)</h2>
+        <p>Bud sites develop and swell. Trichome production ramps up dramatically. The grow room will become noticeably more fragrant. Key tasks:</p>
+        <ul>
+          <li>Transition nutrients from high-N to high-P/K (bloom nutrients)</li>
+          <li>Defoliate to improve airflow and light penetration</li>
+          <li>Monitor for bud rot (botrytis) — reduce humidity to 40–50%</li>
+          <li>Support heavy colas with bamboo stakes or a SCROG net</li>
+        </ul>
+
+        <h2>Late Flower & Trichome Checking (Weeks 8–12)</h2>
+        <p>This is where patience pays off. Use a jeweler's loupe or digital microscope (60–100x) to monitor trichomes:</p>
+        <ul>
+          <li><strong>Clear trichomes:</strong> Not ready — THC not fully developed</li>
+          <li><strong>Cloudy/milky trichomes:</strong> Peak THC, energetic effect</li>
+          <li><strong>Amber trichomes:</strong> THC degrading to CBN — more sedating effect</li>
+        </ul>
+        <p>Most growers harvest at 70–80% cloudy, 10–20% amber for a balanced effect. For maximum relaxation, wait for 30–40% amber.</p>
+      </div>
+      <div>
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80" alt="Cannabis flowering" style="width:100%;border-radius:16px;height:220px;object-fit:cover;margin-bottom:1.5rem" />
+        <div class="info-box">
+          <div class="info-title">🔬 Trichome Harvest Guide</div>
+          <table class="styled-table">
+            <thead><tr><th>Trichome Color</th><th>Effect</th><th>Recommendation</th></tr></thead>
+            <tbody>
+              <tr><td>All Clear</td><td>Weak, harsh</td><td>Wait longer</td></tr>
+              <tr><td>Mostly Cloudy</td><td>Energetic, heady</td><td>Sativa lovers</td></tr>
+              <tr><td>Mixed (ideal)</td><td>Balanced</td><td>Most growers' target</td></tr>
+              <tr><td>Mostly Amber</td><td>Relaxing, sedating</td><td>Insomnia/pain</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="info-box warning" style="margin-top:1rem">
+          <div class="info-title">⚠️ Flush Before Harvest</div>
+          <p style="color:var(--text-light);font-size:0.95rem">Run pH-adjusted plain water (no nutrients) through your medium for the last 1–2 weeks before harvest. This flushes residual salts, improving the smoothness and flavor of your final product.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIGHTING -->
+<section id="lighting">
+  <div class="container">
+    <span class="section-label">💡 Lighting</span>
+    <h2 class="section-title">Lighting for Cannabis</h2>
+    <p class="section-sub">Light is your plant's food. Understanding intensity, spectrum, and footprint is critical to indoor success.</p>
+    <div class="grid-3">
+      <div class="card">
+        <span class="card-icon">💡</span>
+        <h3>HID (HPS/MH)</h3>
+        <p>High-Intensity Discharge lights have been the industry standard for decades. Metal Halide (MH) for veg, High-Pressure Sodium (HPS) for flower. Powerful but run hot and require ballasts and reflectors.</p>
+        <p style="margin-top:0.75rem"><strong>Best for:</strong> Established grows, proven yields</p>
+        <p><strong>Efficiency:</strong> ~1.5 g/watt</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🌟</span>
+        <h3>LED (Full Spectrum)</h3>
+        <p>Modern quantum board and bar-style LEDs have largely replaced HID for efficiency. They run cooler, use 40–50% less electricity, and full-spectrum diodes support both veg and flower in a single fixture.</p>
+        <p style="margin-top:0.75rem"><strong>Best for:</strong> Efficiency, lower heat, modern grows</p>
+        <p><strong>Efficiency:</strong> 2.0–3.0+ g/watt</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">☀️</span>
+        <h3>CMH / LEC</h3>
+        <p>Ceramic Metal Halide produces a near-sunlight spectrum including UV and IR. UV light has been linked to increased terpene and trichome production. A favorite for quality-focused craft growers.</p>
+        <p style="margin-top:0.75rem"><strong>Best for:</strong> Terpene expression, quality</p>
+        <p><strong>Efficiency:</strong> ~1.5–1.8 g/watt</p>
+      </div>
+    </div>
+    <div class="info-box" style="margin-top:2rem">
+      <div class="info-title">📐 PPFD & DLI Targets</div>
+      <table class="styled-table">
+        <thead><tr><th>Stage</th><th>PPFD (µmol/m²/s)</th><th>DLI Target</th><th>Light Distance (LED)</th></tr></thead>
+        <tbody>
+          <tr><td>Seedling</td><td>200–400</td><td>10–15 mol/m²/day</td><td>24–36 inches</td></tr>
+          <tr><td>Vegetative</td><td>400–600</td><td>20–30 mol/m²/day</td><td>18–24 inches</td></tr>
+          <tr><td>Early Flower</td><td>600–900</td><td>35–45 mol/m²/day</td><td>14–20 inches</td></tr>
+          <tr><td>Peak Flower</td><td>900–1200</td><td>45–55 mol/m²/day</td><td>12–18 inches</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- NUTRIENTS -->
+<section id="nutrients" class="bg-green">
+  <div class="container">
+    <span class="section-label">🧪 Nutrients & pH</span>
+    <h2 class="section-title">Feeding Your Plants</h2>
+    <p class="section-sub">Cannabis has specific macro and micronutrient needs that shift through its life cycle. Get this right and everything else follows.</p>
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h3>The Macronutrients: NPK</h3>
+          <p><strong>Nitrogen (N):</strong> Critical in veg, tapered in flower. Deficiency = yellowing fan leaves.</p>
+          <p style="margin-top:0.5rem"><strong>Phosphorus (P):</strong> Drives root development and flower production. Boost in mid/late flower.</p>
+          <p style="margin-top:0.5rem"><strong>Potassium (K):</strong> Overall plant health, disease resistance, and water regulation. Consistent throughout.</p>
+        </div>
+        <div class="card" style="margin-top:1.25rem">
+          <h3>Secondary & Micronutrients</h3>
+          <p>Calcium and Magnesium are the most common deficiencies, especially in coco and RO water grows. Cal-Mag supplements are nearly always warranted.</p>
+          <p style="margin-top:0.5rem">Sulfur, iron, manganese, zinc, and boron are all required in trace amounts. A quality base nutrient line covers most of these.</p>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>pH — The Most Critical Variable</h3>
+          <p>pH determines which nutrients your roots can absorb. Even a perfectly dosed feed is useless at the wrong pH. Always pH your water <em>after</em> adding nutrients.</p>
+          <table style="width:100%;margin-top:1rem;font-size:0.9rem;border-collapse:collapse">
+            <tr style="border-bottom:1px solid rgba(0,0,0,0.08)">
+              <td style="padding:0.5rem 0;font-weight:700">Soil</td>
+              <td style="padding:0.5rem 0;color:var(--text-light)">6.0 – 7.0 (ideal: 6.2–6.8)</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(0,0,0,0.08)">
+              <td style="padding:0.5rem 0;font-weight:700">Coco Coir</td>
+              <td style="padding:0.5rem 0;color:var(--text-light)">5.8 – 6.2</td>
+            </tr>
+            <tr>
+              <td style="padding:0.5rem 0;font-weight:700">Hydroponics</td>
+              <td style="padding:0.5rem 0;color:var(--text-light)">5.5 – 6.5 (sweep range)</td>
+            </tr>
+          </table>
+          <div class="info-box warning" style="margin-top:1rem">
+            <div class="info-title">⚠️ The pH Sweep</div>
+            <p style="color:var(--text-light);font-size:0.88rem">Don't lock to one pH number in hydro. "Sweep" between 5.5 and 6.5 across feedings — different nutrients unlock at different pH levels. This prevents long-term lockouts.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PESTS -->
+<section id="pests">
+  <div class="container">
+    <span class="section-label">🐛 Integrated Pest Management</span>
+    <h2 class="section-title">Pests & Disease</h2>
+    <p class="section-sub">Prevention beats treatment every time. A clean grow room and vigilant inspection schedule keeps problems from becoming disasters.</p>
+    <div class="grid-3">
+      <div class="card">
+        <span class="card-icon">🕷️</span>
+        <h3>Spider Mites</h3>
+        <p>Tiny brown/red dots on leaf undersides with fine webbing. Thrive in hot, dry conditions. Treat early and aggressively with neem oil, pyrethrin, or predatory mites (Phytoseiulus persimilis).</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🪲</span>
+        <h3>Fungus Gnats</h3>
+        <p>Larvae damage roots in moist soil. Let the top layer dry between waterings. Use yellow sticky traps, Bacillus thuringiensis israelensis (BTi), or beneficial nematodes to eliminate.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🦟</span>
+        <h3>Aphids & Thrips</h3>
+        <p>Cluster on new growth and leaf undersides. Introduce ladybugs or lacewings in a tent, or spray with insecticidal soap or spinosad. Address before flower to avoid chemical contamination.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🍄</span>
+        <h3>Powdery Mildew</h3>
+        <p>White powdery coating on leaves. Thrives in 50–70°F with poor airflow. Prevent by maintaining 45–50% RH in flower and ensuring adequate circulation. Treat with diluted hydrogen peroxide or potassium bicarbonate.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🍂</span>
+        <h3>Bud Rot (Botrytis)</h3>
+        <p>Gray mold that destroys buds from the inside out. Check stems of large colas regularly. Remove affected material immediately, drop humidity below 45% in late flower, and ensure airflow through canopy.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🌊</span>
+        <h3>Root Rot</h3>
+        <p>Brown, slimy roots in hydro. Caused by pythium. Prevent with water temps below 72°F and beneficial bacteria (Hydroguard). Hydrogen peroxide (H₂O₂) treats active infections but kills beneficials too.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HARVEST & DRYING -->
+<section id="harvest" class="bg-earth">
+  <div class="container">
+    <span class="section-label">✂️ Harvest & Drying</span>
+    <h2 class="section-title">Harvest, Dry & Trim</h2>
+    <p class="section-sub">All your work culminates here. Rushing this process is the most common — and most devastating — mistake a grower can make.</p>
+    <div class="grid-2">
+      <div class="prose">
+        <h2>Harvest Day</h2>
+        <p>48 hours before harvest, run the plants in complete darkness. This triggers the plant to push final resin production into the buds. Many growers also do a final plain-water flush during this window.</p>
+        <p>Harvest in the morning when lights come on (resin levels peak during the dark cycle). Cut the whole plant at the base, or harvest top colas first and let lower buds ripen another 7–10 days.</p>
+        <h2>Wet Trimming vs. Dry Trimming</h2>
+        <p><strong>Wet trim:</strong> Remove sugar and fan leaves before drying. Easier and faster. Allows for faster drying — sometimes too fast, which can hurt quality.</p>
+        <p><strong>Dry trim:</strong> Hang whole branches and trim after drying. More labor-intensive but commonly credited with preserving terpenes and producing a superior final product. This is the industry preference for craft cannabis.</p>
+        <h2>Drying Environment</h2>
+        <p>Dry in a dark room at 60–65°F and 55–60% relative humidity. Hang branches upside down on a rack. Proper drying takes 7–14 days — feel the small stems; they're ready when they snap rather than bend.</p>
+      </div>
+      <div>
+        <img src="https://images.unsplash.com/photo-1595856619767-ab96f7bef6d5?w=600&q=80" alt="Cannabis trimming" style="width:100%;border-radius:16px;height:220px;object-fit:cover;margin-bottom:1.5rem" />
+        <div class="info-box warning">
+          <div class="info-title">⚠️ The Most Common Drying Mistake</div>
+          <p style="color:var(--text-light);font-size:0.95rem">Drying too fast — in under 5 days — produces a harsh, "hay" smell and irreversibly degrades terpenes. If your environment is too dry, use a humidifier. Never use a dehydrator or oven. Slow and cool is always the answer.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CURING -->
+<section id="curing">
+  <div class="container">
+    <span class="section-label">🫙 Curing</span>
+    <h2 class="section-title">The Art of Curing</h2>
+    <p class="section-sub">Curing is where good cannabis becomes exceptional. It's the difference between commercial and craft.</p>
+    <div class="grid-2">
+      <div class="prose">
+        <h2>Why Cure?</h2>
+        <p>During curing, residual chlorophyll breaks down and complex metabolic processes continue inside the bud. Terpenes develop their full aromatic complexity, harshness disappears, and the cannabinoid profile matures. The result is smoother, more flavorful, and more effective cannabis.</p>
+        <h2>The Cure Process</h2>
+        <ol>
+          <li style="margin-bottom:0.75rem">After drying, trim buds from branches and place in wide-mouth glass mason jars (Ball or Kerr). Fill jars about 75% full — not packed tight.</li>
+          <li style="margin-bottom:0.75rem">For the first week, "burp" jars twice daily: open the lids for 15–30 minutes to exchange air and release moisture and gases. This prevents mold and hay smell.</li>
+          <li style="margin-bottom:0.75rem">Use Boveda 62% humidity packs in each jar to regulate moisture. This prevents both overdrying and mold.</li>
+          <li style="margin-bottom:0.75rem">After week 1, reduce burping to once daily for week 2, then every few days for weeks 3–4.</li>
+          <li>Minimum cure: 2 weeks. Optimal: 4–8 weeks. Some connoisseurs cure for 3–6 months.</li>
+        </ol>
+        <h3>Ideal Cure Environment</h3>
+        <p>Store jars in a cool, dark place. 60–65°F, away from light (UV degrades THC). The garage, a closet, or a cool basement all work perfectly.</p>
+      </div>
+      <div>
+        <img src="https://images.unsplash.com/photo-1619167928797-11c0cd8c4d25?w=600&q=80" alt="Cannabis curing jars" style="width:100%;border-radius:16px;height:200px;object-fit:cover;margin-bottom:1.5rem" />
+        <div class="card" style="background:var(--green-deep);color:white">
+          <h3 style="color:var(--green-neon);margin-bottom:0.75rem">Cure Milestones</h3>
+          <div class="step-row" style="margin-bottom:1rem">
+            <div class="step-num" style="width:44px;height:44px;font-size:0.85rem">Wk1</div>
+            <div><strong style="color:white">Active Burping</strong><br><span style="color:rgba(255,255,255,0.65);font-size:0.88rem">2x daily. Watch for mold or ammonia smell.</span></div>
+          </div>
+          <div class="step-row" style="margin-bottom:1rem">
+            <div class="step-num" style="width:44px;height:44px;font-size:0.85rem">Wk2</div>
+            <div><strong style="color:white">Hay Smell Fades</strong><br><span style="color:rgba(255,255,255,0.65);font-size:0.88rem">True terpene aroma begins to emerge.</span></div>
+          </div>
+          <div class="step-row" style="margin-bottom:1rem">
+            <div class="step-num" style="width:44px;height:44px;font-size:0.85rem">Wk4</div>
+            <div><strong style="color:white">Minimum Ready</strong><br><span style="color:rgba(255,255,255,0.65);font-size:0.88rem">Smooth, flavorful smoke. Good for most users.</span></div>
+          </div>
+          <div class="step-row">
+            <div class="step-num" style="width:44px;height:44px;font-size:0.85rem">Wk8+</div>
+            <div><strong style="color:white">Peak Quality</strong><br><span style="color:rgba(255,255,255,0.65);font-size:0.88rem">Full terpene complexity, exceptional smoothness.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXTRACTION -->
+<section id="extraction" class="bg-green">
+  <div class="container">
+    <span class="section-label">⚗️ Extraction</span>
+    <h2 class="section-title">Cannabis Extraction Methods</h2>
+    <p class="section-sub">Turn your harvest into concentrates, edibles, tinctures, and more. From simple home methods to advanced techniques.</p>
+    <div class="grid-3">
+      <div class="card">
+        <span class="card-icon">🧲</span>
+        <h3>Dry Sift / Kief</h3>
+        <p>The simplest extraction. Tumble dry, cured cannabis over a fine mesh screen (73–160 micron). Trichome heads fall through as "kief." Press at room temperature for hash, or add to bowls and joints. Purity: 30–60%.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">💧</span>
+        <h3>Ice Water Hash (Bubble Hash)</h3>
+        <p>Agitate cannabis in ice water with bubble bags (various micron sizes). Cold water and ice make trichomes brittle and easy to separate. The extract is dried thoroughly before use. 6-star full-melt bubble hash rivals rosin in quality.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🫸</span>
+        <h3>Rosin (Solventless)</h3>
+        <p>Apply heat and pressure to cannabis or hash using a rosin press (or hair straightener for small batches). Zero solvents, highly pure extract in seconds. The gold standard for solventless concentrates. Yields: 15–25% from flower.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🧪</span>
+        <h3>Alcohol Extraction (QWET/QWISO)</h3>
+        <p>A quick wash with food-grade ethanol or isopropyl alcohol dissolves cannabinoids and terpenes. Evaporate the solvent to yield a dark oil or shatter. Produces RSO (Rick Simpson Oil) for medicinal use. Good for edibles.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🍫</span>
+        <h3>Infusions (Edibles)</h3>
+        <p>Decarboxylate cannabis at 240°F for 40 minutes first (converts THCA → THC). Then infuse into butter, coconut oil, or MCT oil over 2–4 hours at low heat. Use for any recipe. Precise dosing requires knowing your starting material's potency.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🌿</span>
+        <h3>Tinctures</h3>
+        <p>Soak decarboxylated cannabis in high-proof food-grade alcohol (Everclear 190 proof) for several weeks, then strain. The result is a sublingual tincture — drops under the tongue offer faster onset than edibles with precise dosing.</p>
+      </div>
+    </div>
+    <div class="info-box warning" style="margin-top:2rem;background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.4)">
+      <div class="info-title">⚠️ Safety Note on Solvent Extractions</div>
+      <p style="color:var(--brown-light)">BHO (Butane Hash Oil) and other flammable solvent extractions are dangerous and illegal in many jurisdictions without proper equipment and ventilation. We recommend solventless methods (rosin, ice water hash) for home extractors. Always research and comply with local laws.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-banner">
+  <h2>Got Questions? We've Got Answers.</h2>
+  <p>Our 1-on-1 consulting sessions go deep on exactly what your grow needs.</p>
+  <a href="consulting.html" class="btn btn-secondary" style="border-color:white;color:white">📞 Book a Consulting Session</a>
+</div>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <img src="../images/logo.jpeg" alt="The Grow Guy" />
+      <p>Professional cannabis cultivation consulting. We help home and commercial growers succeed through education, guidance, and hands-on support.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Learn</h4>
+      <a href="education.html">Growing Methods</a>
+      <a href="education.html#harvest">Harvest & Curing</a>
+      <a href="education.html#extraction">Extraction</a>
+      <a href="genetics.html">Genetics</a>
+    </div>
+    <div class="footer-col">
+      <h4>Resources</h4>
+      <a href="grow-diary.html">Grow Diary</a>
+      <a href="timeline.html">Grow Timeline</a>
+      <a href="medicinal.html">Medicinal Guide</a>
+    </div>
+    <div class="footer-col">
+      <h4>Connect</h4>
+      <a href="consulting.html">Book a Consult</a>
+      <a href="mailto:hello@thegrowguy.com">hello@thegrowguy.com</a>
+      <a href="#">Instagram</a>
+      <a href="#">YouTube</a>
+    </div>
+  </div>
+  <div class="footer-bottom">&copy; 2025 TheGrowGuy.com — For educational purposes only. Always comply with your local laws. Not medical advice.</div>
+</footer>
+<script src="../js/main.js"></script>
 </body>
 </html>
