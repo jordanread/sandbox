@@ -9,8 +9,8 @@ echo "======================================="
 # 1. Variables (Interactive) - THIS MIGHT NOT WORK. GOTTA TEST ON CLEAN INSTALL.
 # ---------------------------------------
 echo ""
-read -p "Enter your domain (default: hold.flomads): " DOMAIN
-DOMAIN=${DOMAIN:-hold.flomads}
+read -p "Enter your domain (default: hold.flomads.com): " DOMAIN
+DOMAIN=${DOMAIN:-hold.flomads.com}
 
 read -p "Enter Pi IP (default: 192.168.8.10): " PI_IP
 PI_IP=${PI_IP:-192.168.8.10}

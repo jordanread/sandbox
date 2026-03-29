@@ -20,6 +20,7 @@ confirm() {
 # Phase 0: Variables
 # -----------------------------
 USER_NAME=$(whoami)
+HOST_NAME=$(hostname)
 THEHOLD_ROOT="/opt/thehold"
 TW_ROOT="/mnt/20tb/TiddlyWiki"
 

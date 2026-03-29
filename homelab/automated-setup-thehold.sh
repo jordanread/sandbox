@@ -7,62 +7,6 @@ echo "======================================="
 
 USER_NAME=$(whoami)
 
-# ---------------------------------------
-# 1. Timezone Setup (VPN-aware)
-# ---------------------------------------
-echo ""
-echo "======================================="
-echo " Timezone Configuration"
-echo "======================================="
-
-CURRENT_TZ=$(timedatectl show --property=Timezone --value 2>/dev/null || echo "Unknown")
-DETECTED_TZ=$(curl -s https://ipapi.co/timezone || echo "Unknown")
-
-echo ""
-echo "Current system timezone : $CURRENT_TZ"
-echo "Detected via IP         : $DETECTED_TZ (may reflect VPN exit node)"
-echo ""
-
-echo "Options:"
-echo "  1) Use detected timezone"
-echo "  2) Keep current timezone"
-echo "  3) Enter manually"
-echo ""
-
-read -p "Select option [1-3]: " TZ_OPTION
-
-case $TZ_OPTION in
-  1)
-    SELECTED_TZ=$DETECTED_TZ
-    ;;
-  2)
-    SELECTED_TZ=$CURRENT_TZ
-    ;;
-  3)
-    echo ""
-    echo "Listing available timezones (press q to quit):"
-    timedatectl list-timezones | less
-    read -p "Enter timezone: " SELECTED_TZ
-    ;;
-  *)
-    echo "Invalid option, keeping current timezone."
-    SELECTED_TZ=$CURRENT_TZ
-    ;;
-esac
-
-echo ""
-echo "Setting timezone to: $SELECTED_TZ"
-sudo timedatectl set-timezone "$SELECTED_TZ"
-
-# ---------------------------------------
-# 2. Install Base Packages
-# ---------------------------------------
-echo ""
-echo "Installing base packages..."
-sudo apt update && sudo apt full-upgrade -y
-sudo apt install -y \
-  curl wget git vim htop ufw lsb-release \
-  ca-certificates gnupg samba
 
 # ---------------------------------------
 # 3. Docker Install
@@ -106,17 +50,7 @@ if [[ -n "$DRIVE_UUID" ]]; then
   fi
 fi
 
-# ---------------------------------------
-# 6. Firewall
-# ---------------------------------------
-echo ""
-echo "Configuring firewall..."
-sudo ufw allow ssh
-sudo ufw allow 80/tcp
-sudo ufw allow 53
-sudo ufw allow 445/tcp
-sudo ufw allow 137:138/udp
-sudo ufw --force enable
+
 
 # ---------------------------------------
 # 7. Core Docker Compose
