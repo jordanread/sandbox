@@ -58,15 +58,39 @@ select_device_uuid() {
     local var_name="$1"
     local prompt="$2"
     
+    local jq_was_installed=false
     local -a devices
     local -a uuids
     
-    # Use the wrapper
+    # Check if jq is installed
+    if command -v jq &> /dev/null; then
+        jq_was_installed=true
+    else
+        echo "jq not found. Installing..."
+        sudo apt update
+        sudo apt install -y jq
+
+        # run_cmd sudo apt update
+        # run_cmd sudo apt install -y jq
+    fi
+    
+    # Parse lsblk output
     while IFS='|' read -r name uuid; do
         devices+=("$name - $uuid")
         uuids+=("$uuid")
-    done < <(run_with_jq lsblk -f --json | jq -r '.blockdevices[] | "\(.name)|\(.uuid // "N/A")"')
+    done < <(lsblk -f --json | jq -r '.blockdevices[] | "\(.name)|\(.uuid // "N/A")"')
     
+    # Clean up jq if we installed it
+    if [[ "$jq_was_installed" == false ]]; then
+        # echo "Cleaning up jq..."
+        # run_cmd sudo apt remove -y jq
+        # run_cmd sudo apt autoremove -y
+
+        sudo apt remove -y jq
+        sudo apt autoremove -y
+    fi
+    
+    # Selection menu
     PS3="$prompt "
     select choice in "${devices[@]}"; do
         if [[ -n "$choice" ]]; then
@@ -150,4 +174,16 @@ if confirm "Do you have an external drive you want to automount?"; then
     select_device_uuid
 fi
 
+#Ensure for samba shares that the mount point has execute permissions 0755 instead of what I experienced, 0700
 
+#TODO: setup samba shares based on local shares if no external harddrive is selected and automounted
+# Go through root directories on external drive and determine if they should be shared, and with what permissions.
+# If external hard drive is added to fstab, ensure that a samba admin share is created with credentials for read/write access.
+
+
+# Figure out if docker containers are going to be used. If so, build a local portainer container, and add to backup manifest.
+# Identify what needs to be shared and how. 
+# Configure separate stack that only starts if external hard drive is connected (if selected)
+# Core systems works as a name, figure out a better name for external ones than just media. It's more than that and the name should reflect.
+# Install Caddy? Using external dns resolution? Using internal dns resolution? PiHole is no longer required for me, but maybe a setup for other folks. That gets tricky with the router they are using. Maybe stub out pihole install with generic instructions and a super obvious message that this may not work right. 
+# Figure out the best way to workflow potentialities. Without docker, they can set it up themselves. With docker (assuming external drive, but maybe not), let's figure out how and where to install Tiddlywiki multi-site directories, a gitlab (or something like that) hoster for bare repositories to clone from (maybe with github integration?), a calibre-web container for ebooks, an audiobookshelf container for audiobooks/podcasts. 
