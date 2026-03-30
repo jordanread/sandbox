@@ -18,34 +18,34 @@ DRY_RUN=true
 # 0. Helper functions
 # ---------------------------------------
 confirm() {
+    local response
     read -p "$1 [Y/n]: " response
-    response=${response:-y}  # Default to 'y' if empty
-    if [[ "$response" =~ ^[Yy]$ ]]; then
-        echo "You confirmed yes"
-    else
-        echo "You confirmed no"
-    fi
+    response=${response:-y}
     [[ "$response" =~ ^[Yy]$ ]]
 }
 
 prompt_continue() {
-  read -p "Do you want to continue? [Y/n]: " response
-  if [[ "$response" =~ ^[Nn]$ ]]; then
-    echo "Stopping setup."
-    exit 0
-  fi
+    if ! confirm "Do you want to continue?"; then
+        echo "Stopping setup."
+        exit 0
+    fi
 }
 
 select_option() {
     local var_name="$1"
     local prompt="$2"
-    shift 2  # Remove first two arguments
-    local options=("$@")  # All remaining arguments are options
+    shift 2
+    local options=("$@")
+    
+    if [[ ${#options[@]} -eq 0 ]]; then
+        echo "Error: select_option requires at least one option" >&2
+        return 1
+    fi
     
     PS3="$prompt "
     select choice in "${options[@]}"; do
         if [[ -n "$choice" ]]; then
-            declare -g "$var_name=$choice"  # Assign to the specified global variable
+            declare -g "$var_name=$choice"
             echo "You selected: $choice"
             break
         else
@@ -58,26 +58,18 @@ select_device_uuid() {
     local var_name="$1"
     local prompt="$2"
     
-    # Get lsblk output and parse into array
     local -a devices
     local -a uuids
     
-    while IFS= read -r line; do
-        # Skip header and empty lines
-        [[ -z "$line" || "$line" =~ ^NAME ]] && continue
-        
-        # Extract device name and UUID
-        local name=$(echo "$line" | awk '{print $1}')
-        local uuid=$(echo "$line" | awk '{print $4}')
-        
+    # Use the wrapper
+    while IFS='|' read -r name uuid; do
         devices+=("$name - $uuid")
         uuids+=("$uuid")
-    done < <(lsblk -f)
+    done < <(run_with_jq lsblk -f --json | jq -r '.blockdevices[] | "\(.name)|\(.uuid // "N/A")"')
     
     PS3="$prompt "
     select choice in "${devices[@]}"; do
         if [[ -n "$choice" ]]; then
-            # Find the index of the selected device
             local index=$((REPLY - 1))
             declare -g "$var_name=${uuids[$index]}"
             echo "You selected UUID: ${!var_name}"
@@ -86,6 +78,33 @@ select_device_uuid() {
             echo "Invalid selection. Please try again."
         fi
     done
+}
+
+run_with_jq() {
+    local jq_was_installed=false
+    local result
+    
+    # Check if jq is installed
+    if command -v jq &> /dev/null; then
+        jq_was_installed=true
+    else
+        echo "jq not found. Installing..."
+        run_cmd sudo apt update
+        run_cmd sudo apt install -y jq
+    fi
+    
+    # Run the command passed as argument
+    result=$("$@")
+    
+    # If we installed jq, clean it up
+    if [[ "$jq_was_installed" == false ]]; then
+        echo "Cleaning up jq..."
+        run_cmd sudo apt remove -y jq
+        run_cmd sudo apt autoremove -y
+    fi
+    
+    # Return the result
+    echo "$result"
 }
 
 run_cmd() {
@@ -122,4 +141,11 @@ run_cmd sudo apt full-upgrade -y
 run_cmd sudo apt install -y \
   curl wget git vim htop ufw lsb-release \
   ca-certificates gnupg samba git
+
+if confirm "Do you have an external drive you want to automount?"; then
+    lsblk -f
+    echo "----------------------------------------------"
+    select_device_uuid
+fi
+
 
