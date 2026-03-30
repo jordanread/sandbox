@@ -187,3 +187,4 @@ fi
 # Core systems works as a name, figure out a better name for external ones than just media. It's more than that and the name should reflect.
 # Install Caddy? Using external dns resolution? Using internal dns resolution? PiHole is no longer required for me, but maybe a setup for other folks. That gets tricky with the router they are using. Maybe stub out pihole install with generic instructions and a super obvious message that this may not work right. 
 # Figure out the best way to workflow potentialities. Without docker, they can set it up themselves. With docker (assuming external drive, but maybe not), let's figure out how and where to install Tiddlywiki multi-site directories, a gitlab (or something like that) hoster for bare repositories to clone from (maybe with github integration?), a calibre-web container for ebooks, an audiobookshelf container for audiobooks/podcasts. 
+# Create the same interactive prompts for syncthing, joplin, immich, etc

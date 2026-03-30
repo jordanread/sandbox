@@ -18,34 +18,34 @@ DRY_RUN=true
 # 0. Helper functions
 # ---------------------------------------
 confirm() {
+    local response
     read -p "$1 [Y/n]: " response
-    response=${response:-y}  # Default to 'y' if empty
-    if [[ "$response" =~ ^[Yy]$ ]]; then
-        echo "You confirmed yes"
-    else
-        echo "You confirmed no"
-    fi
+    response=${response:-y}
     [[ "$response" =~ ^[Yy]$ ]]
 }
 
 prompt_continue() {
-  read -p "Do you want to continue? [Y/n]: " response
-  if [[ "$response" =~ ^[Nn]$ ]]; then
-    echo "Stopping setup."
-    exit 0
-  fi
+    if ! confirm "Do you want to continue?"; then
+        echo "Stopping setup."
+        exit 0
+    fi
 }
 
 select_option() {
     local var_name="$1"
     local prompt="$2"
-    shift 2  # Remove first two arguments
-    local options=("$@")  # All remaining arguments are options
+    shift 2
+    local options=("$@")
+    
+    if [[ ${#options[@]} -eq 0 ]]; then
+        echo "Error: select_option requires at least one option" >&2
+        return 1
+    fi
     
     PS3="$prompt "
     select choice in "${options[@]}"; do
         if [[ -n "$choice" ]]; then
-            declare -g "$var_name=$choice"  # Assign to the specified global variable
+            declare -g "$var_name=$choice"
             echo "You selected: $choice"
             break
         else
@@ -90,7 +90,7 @@ select_device_uuid() {
 
 run_cmd() {
     if [[ "$DRY_RUN" == true ]]; then
-        echo "[DRY RUN] $@"
+        echo "[DRY RUN] $*"
     else
         "$@"
     fi
@@ -102,6 +102,7 @@ run_cmd() {
 if [[ "$1" == "--apply" ]]; then
     DRY_RUN=false
 fi
+
 # ---------------------------------------
 # 1. Install Base Packages & Upgrade
 # ---------------------------------------
@@ -119,9 +120,9 @@ echo "Ready to upgrade packages, and install base homelab packages..."
 echo "curl wget git vim htop ufw lsb-release ca-certificates gnupg samba git"
 prompt_continue
 run_cmd sudo apt update && sudo apt full-upgrade -y
-# run_cmd sudo apt install -y \
-#   curl wget git vim htop ufw lsb-release \
-#   ca-certificates gnupg samba git
+run_cmd sudo apt install -y \
+  curl wget git vim htop ufw lsb-release \
+  ca-certificates gnupg samba git
 
 if confirm "Do you have an external drive you want to automount?"; then
     select_device_uuid
