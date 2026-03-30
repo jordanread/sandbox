@@ -100,4 +100,26 @@ if [[ "$1" == "--apply" ]]; then
     DRY_RUN=false
 fi
 
-echo $DRY_RUN
+# ---------------------------------------
+# 1. Install Base Packages & Upgrade
+# ---------------------------------------
+
+
+echo "Welcome to Jordan's Homelab Script!"
+echo "Let's take a look at the configuration (if these aren't correct, stop running this and edit the script.)"
+echo "********************************"
+echo "Right now the user is $USER_NAME."
+echo "The host name is $HOST_NAME. This is used for the on-machine directory containing all the configuration files."
+echo "This means that the base directory for configuration will be $BASE_DIR."
+echo "You don't need to remember this, since we will automatically create a manifest for items to backup."
+
+echo "Ready to upgrade packages, and install base homelab packages..."
+echo "curl wget git vim htop ufw lsb-release ca-certificates gnupg samba git"
+echo ""
+prompt_continue
+run_cmd sudo apt update 
+run_cmd sudo apt full-upgrade -y
+run_cmd sudo apt install -y \
+  curl wget git vim htop ufw lsb-release \
+  ca-certificates gnupg samba git
+
