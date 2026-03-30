@@ -88,9 +88,9 @@ run_with_jq() {
     if command -v jq &> /dev/null; then
         jq_was_installed=true
     else
-        echo "jq not found. Installing..."
-        run_cmd sudo apt update
-        run_cmd sudo apt install -y jq
+        echo "jq not found. Installing... (this ignores the dry-run, and actually installs and uninstalls it. Mostly for testing)"
+        #run_cmd sudo apt install -y jq
+        sudo apt install -y jq
     fi
     
     # Run the command passed as argument
@@ -99,8 +99,10 @@ run_with_jq() {
     # If we installed jq, clean it up
     if [[ "$jq_was_installed" == false ]]; then
         echo "Cleaning up jq..."
-        run_cmd sudo apt remove -y jq
-        run_cmd sudo apt autoremove -y
+        # run_cmd sudo apt remove -y jq
+        # run_cmd sudo apt autoremove -y
+        sudo apt remove -y jq
+        sudo apt autoremove -y
     fi
     
     # Return the result
@@ -143,8 +145,8 @@ run_cmd sudo apt install -y \
   ca-certificates gnupg samba git
 
 if confirm "Do you have an external drive you want to automount?"; then
-    lsblk -f
-    echo "----------------------------------------------"
+    # lsblk -f
+    # echo "----------------------------------------------"
     select_device_uuid
 fi
 
