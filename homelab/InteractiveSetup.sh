@@ -272,18 +272,18 @@ EOF
     echo "Samba setup complete"
 }
 
-setup_caddy() {
-    #Setup caddy. Choose subdomain (save for configuration of pihole if selected), auto add all containers to caddy config
-}
-setup_docker() {
-    #Install docker packages
+# setup_caddy() {
+#     Setup caddy. Choose subdomain (save for configuration of pihole if selected), auto add all containers to caddy config
+# }
+# setup_docker() {
+#     Install docker packages
 
-    #Configure Core docker-compose (Portainer, PiHole optional)
+#     Configure Core docker-compose (Portainer, PiHole optional)
 
-    #Configure Non-core docker-compose (not mission critical, may need external drive) - Need to list out potential docker containers to run (audiobookshelf, calibre-web, tiddlywiki/multi?, syncthing, joplin, shared docs/shared notes, immich, nextcloud)
+#     Configure Non-core docker-compose (not mission critical, may need external drive) - Need to list out potential docker containers to run (audiobookshelf, calibre-web, tiddlywiki/multi?, syncthing, joplin, shared docs/shared notes, immich, nextcloud)
 
-    #autogenerate caddyfile
-}
+#     autogenerate caddyfile
+# }
 
 setup_backup() {
     if [[ -f "$BASE_DIR/mount_point" ]]; then
@@ -327,8 +327,8 @@ setup_tailscale() {
     echo "Tailscale installed and connected."
 }
 
-setup_dashboard() 
-{}
+# setup_dashboard() 
+# {}
 # ---------------------------------------
 # Execution
 # ---------------------------------------
@@ -336,10 +336,10 @@ setup_dashboard()
 run_phase "Base System Setup" setup_base
 run_phase "Storage Setup" setup_storage
 run_phase "Samba Setup" setup_samba
-run_phase "Docker Setup" setup_docker
+#run_phase "Docker Setup" setup_docker
 run_phase "Tailscale Setup" setup_tailscale
 run_phase "Backup Setup" setup_backup
-run_phase "Dashboard Setup" setup_dashboard
+#run_phase "Dashboard Setup" setup_dashboard
 echo ""
 echo "Setup complete."
 echo "Manifest: $MANIFEST"
