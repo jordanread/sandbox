@@ -91,6 +91,9 @@ select_device_uuid() {
     done
 }
 
+get_device_label() {
+    blkid -o value -s LABEL UUID="$1" 2>/dev/null || true
+}
 # ---------------------------------------
 # Root check
 # ---------------------------------------
@@ -111,6 +114,10 @@ echo "======================================="
 echo "User: $USER_NAME"
 echo "Host: $HOST_NAME"
 echo "Base Dir: $BASE_DIR"
+
+mkdir -p "$BASE_DIR"
+touch "$MANIFEST"
+echo "Manifest: $MANIFEST"
 
 # ---------------------------------------
 # Phases
@@ -135,10 +142,20 @@ setup_storage() {
 
     # Detect filesystem type
     FS_TYPE=$(blkid -o value -s TYPE UUID="$SELECTED_UUID")
-    echo "Detected filesystem: $FS_TYPE"
+    LABEL=$(get_device_label "$SELECTED_UUID")
 
-    # I WANT THIS TO BE CONFIGURABLE, AND I WANT THE DEFAULT TO BE THE LABEL OF THE PARTITION
-    MOUNT_POINT="/mnt/storage"
+    echo "Detected filesystem: $FS_TYPE"
+    echo "Detected label: ${LABEL:-<none>}"
+
+    # Default mount name = label OR fallback
+    DEFAULT_NAME="${LABEL:-storage}"
+
+    read -r -p "Enter mount name [$DEFAULT_NAME]: " MOUNT_NAME
+    MOUNT_NAME=${MOUNT_NAME:-$DEFAULT_NAME}
+
+    MOUNT_POINT="/mnt/$MOUNT_NAME"
+
+    echo "Mount point will be: $MOUNT_POINT"
 
     run_cmd mkdir -p "$MOUNT_POINT"
 
@@ -147,16 +164,17 @@ setup_storage() {
         FSTAB_ENTRY="UUID=$SELECTED_UUID $MOUNT_POINT ext4 defaults,nofail 0 2"
     else
         # ntfs / exfat
-        FSTAB_ENTRY="UUID=$SELECTED_UUID $MOUNT_POINT $FS_TYPE defaults,nofail,uid=1000,gid=1000,umask=022 0 2"
+        uid=$(id -u "$USER_NAME")
+        gid=$(id -g "$USER_NAME")
+        FSTAB_ENTRY="UUID=$SELECTED_UUID $MOUNT_POINT $FS_TYPE defaults,nofail,uid=$uid,gid=$gid,umask=022 0 2"
     fi
 
     echo "Proposed fstab entry:"
     echo "$FSTAB_ENTRY"
 
     if confirm "Add this to /etc/fstab?"; then
-        if ! grep -q "$SELECTED_UUID" /etc/fstab; then
-            run_cmd bash -c "echo '$FSTAB_ENTRY' >> /etc/fstab"
-            log_manifest "fstab: $FSTAB_ENTRY"
+        if ! grep -q "UUID=$SELECTED_UUID" /etc/fstab; then
+            run_cmd bash -c "printf '%s\n' '$FSTAB_ENTRY' >> /etc/fstab"
         else
             echo "Entry already exists in fstab"
         fi
@@ -164,57 +182,86 @@ setup_storage() {
 
     # Mount it
     if confirm "Mount now?"; then
+        if [[ -d "$MOUNT_POINT" && -n "$(ls -A "$MOUNT_POINT" 2>/dev/null)" ]]; then
+            echo "WARNING: $MOUNT_POINT is not empty."
+            echo "Mounting will hide existing files."
+            confirm "Continue anyway?" || return
+        fi
         run_cmd mount -a
     fi
 
     # Fix permissions
     run_cmd chmod 755 "$MOUNT_POINT"
-
+    #For persistence so samba knows
+    echo "$MOUNT_POINT" > "$BASE_DIR/mount_point"
     echo "Storage setup complete at $MOUNT_POINT"
+
+    echo ""
+    echo "Mounted filesystems:"
+    run_cmd df -h | grep "$MOUNT_POINT" || true
 }
 
 setup_samba() {
-    # AGAIN, NEED THIS TO BE THE CONFIGURED MOUNT POINT BUT SHOULD BE ABLE TO SHARE LOCAL FOLDERS TOO
-    BASE_SHARE="/mnt/storage"
+    if ! confirm "Configure Samba shares?"; then
+        return
+    fi
 
-    # DON'T CREATE THE DIRECTORIES YET, BUT CYCLE THROUGH THE EXISTING DIRECTORIES ON THE EXTERNAL DRIVE AND DETERMINE IF THEY ARE TO BE SHARED
-    run_cmd mkdir -p "$BASE_SHARE/shared"
-    run_cmd mkdir -p "$BASE_SHARE/media"
-    run_cmd mkdir -p "$BASE_SHARE/backups"
+    # Load mount point
+    if [[ -f "$BASE_DIR/mount_point" ]]; then
+        BASE_SHARE=$(cat "$BASE_DIR/mount_point")
+    else
+        read -r -p "Enter base directory to share [/mnt/storage]: " BASE_SHARE
+        BASE_SHARE=${BASE_SHARE:-/mnt/storage}
+    fi
 
-    run_cmd chmod -R 775 "$BASE_SHARE"
-    run_cmd chown -R "$USER_NAME:$USER_NAME" "$BASE_SHARE"
+    echo "Using base share: $BASE_SHARE"
 
     SMB_CONF="/etc/samba/smb.conf"
 
-    if ! grep -q "\[shared\]" "$SMB_CONF"; then
-        run_cmd bash -c "cat >> $SMB_CONF" <<EOF
+    # Ensure base permissions
+    run_cmd chmod 755 "$BASE_SHARE"
 
-[shared]
-   path = $BASE_SHARE/shared
+    echo ""
+    echo "Scanning directories in $BASE_SHARE..."
+    mapfile -t dirs < <(find "$BASE_SHARE" -maxdepth 1 -mindepth 1 -type d)
+
+    if [[ ${#dirs[@]} -eq 0 ]]; then
+        echo "No directories found to share."
+        return
+    fi
+
+    for dir in "${dirs[@]}"; do
+        name=$(basename "$dir")
+
+        if grep -q "\[$name\]" "$SMB_CONF"; then
+            echo "Share [$name] already exists"
+            continue
+        fi
+
+        echo ""
+        echo "Directory: $dir"
+
+        if confirm "Share this directory?"; then
+            if confirm "Allow guest access?"; then
+                GUEST="yes"
+            else
+                GUEST="no"
+            fi
+
+            run_cmd bash -c "cat >> $SMB_CONF" <<EOF
+
+[$name]
+   path = $dir
    browseable = yes
    read only = no
-   guest ok = yes
+   guest ok = $GUEST
    create mask = 0664
    directory mask = 0775
-
-[media]
-   path = $BASE_SHARE/media
-   browseable = yes
-   read only = no
-   guest ok = yes
-
-[backups]
-   path = $BASE_SHARE/backups
-   browseable = yes
-   read only = no
-   guest ok = no
 EOF
 
-        log_manifest "Configured Samba shares"
-    else
-        echo "Samba shares already configured"
-    fi
+            log_manifest "Samba share: $name -> $dir"
+        fi
+    done
 
     if confirm "Set Samba password for $USER_NAME?"; then
         smbpasswd -a "$USER_NAME"
@@ -239,36 +286,44 @@ setup_docker() {
 }
 
 setup_backup() {
-    # MAKE CONFIGURABLE
-    BACKUP_SCRIPT="/home/pi/hold-backup.sh"
-    cat <<'EOF' >"$BACKUP_SCRIPT"
-#!/bin/bash
-# hold-backup.sh - backup files listed in manifest to external drive
+    if [[ -f "$BASE_DIR/mount_point" ]]; then
+        BASE_SHARE=$(cat "$BASE_DIR/mount_point")
+    else
+        echo "No mount point found. Skipping backup setup."
+        return
+    fi
 
-BACKUP_DIR="/mnt/20tb-drive/hold-backup"
-mkdir -p "$BACKUP_DIR"
+    BACKUP_DIR="$BASE_SHARE/backups/thehold"
+    BACKUP_SCRIPT="/usr/local/bin/hold-backup.sh"
 
-MANIFEST_FILE="/home/pi/hold-files-to-backup.txt"
+    cat <<EOF >"$BACKUP_SCRIPT"
+#!/usr/bin/env bash
+
+BACKUP_DIR="$BACKUP_DIR"
+MANIFEST_FILE="$MANIFEST"
+
+mkdir -p "\$BACKUP_DIR"
 
 while read -r FILE; do
-    [[ "$FILE" =~ ^#.*$ ]] && continue
-    [[ ! -e "$FILE" ]] && continue
-    DEST="$BACKUP_DIR${FILE}"
-    mkdir -p "$(dirname "$DEST")"
-    cp -au "$FILE" "$DEST"
-done < "$MANIFEST_FILE"
+    [[ "\$FILE" =~ ^#.*$ ]] && continue
+    [[ ! -e "\$FILE" ]] && continue
 
-echo "Backup completed at $(date)."
+    DEST="\$BACKUP_DIR\$FILE"
+    mkdir -p "\$(dirname "\$DEST")"
+    cp -au "\$FILE" "\$DEST"
+done < "\$MANIFEST_FILE"
+
+echo "Backup completed at \$(date)."
 EOF
+
     chmod +x "$BACKUP_SCRIPT"
+
     echo "Backup script created: $BACKUP_SCRIPT"
-    echo "Add to cron (example: every night at 2am):"
-    echo "0 2 * * * $BACKUP_SCRIPT >> /home/pi/hold-backup.log 2>&1"
 }
 
 setup_tailscale() {
-    curl -fsSL https://tailscale.com/install.sh | sh
-    tailscale up
+    run_cmd bash -c "curl -fsSL https://tailscale.com/install.sh | sh"
+    run_cmd tailscale up
     echo "Tailscale installed and connected."
 }
 
