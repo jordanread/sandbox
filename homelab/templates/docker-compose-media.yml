@@ -1,0 +1,7 @@
+version: "3.8"
+
+services:
+  # Add apps like:
+  # audiobookshelf:
+  # immich:
+  # syncthing:

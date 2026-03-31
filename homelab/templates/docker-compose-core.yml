@@ -1,0 +1,24 @@
+version: "3.8"
+
+services:
+  caddy:
+    image: caddy:latest
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - __CORE_ROOT__/Caddyfile:/etc/caddy/Caddyfile
+      - __CORE_ROOT__/data/caddy:/data
+      - __CORE_ROOT__/data/caddy_config:/config
+
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - __CORE_ROOT__/data/portainer:/data

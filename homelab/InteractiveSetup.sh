@@ -9,6 +9,8 @@ HOST_NAME=$(hostname)
 THEHOLD_ROOT="/opt/thehold"
 BASE_DIR="/opt/$HOST_NAME"
 MANIFEST="$BASE_DIR/manifest.txt"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TEMPLATE_DIR="$SCRIPT_DIR/templates"
 DRY_RUN=true
 
 [[ "${1:-}" == "--apply" ]] && DRY_RUN=false
@@ -285,14 +287,11 @@ EOF
     echo "Samba setup complete"
 }
 
-# setup_caddy() {
-#     Setup caddy. Choose subdomain (save for configuration of pihole if selected), auto add all containers to caddy config
-# }
 setup_docker() {
     echo "Setting up Docker..."
 
     read -r -p "Enter base domain [hold.flomads]: " BASE_DOMAIN
-    BASE_DOMAIN=${BASE_DOMAIN:-home.arpa}
+    BASE_DOMAIN=${BASE_DOMAIN:-hold.flomads}
     # ---------------------------------------
     # Install Docker (idempotent)
     # ---------------------------------------
@@ -328,7 +327,8 @@ setup_docker() {
     run_cmd mkdir -p "$CORE_ROOT/data"
 
     CORE_COMPOSE="$CORE_ROOT/docker-compose.yml"
-
+    run_cmd cp "$TEMPLATE_DIR/docker-compose.core.yml" "$CORE_COMPOSE"
+    run_cmd sed -i "s|__CORE_ROOT__|$CORE_ROOT|g" "$CORE_COMPOSE"
     # ---------------------------------------
     # Optional Pi-hole selection
     # ---------------------------------------
@@ -341,31 +341,31 @@ setup_docker() {
     # Generate core docker-compose
     # ---------------------------------------
     if [[ ! -f "$CORE_COMPOSE" ]]; then
-        run_cmd bash -c "cat > $CORE_COMPOSE" <<EOF
-version: "3.8"
+#         run_cmd bash -c "cat > $CORE_COMPOSE" <<EOF
+# version: "3.8"
 
-services:
-  caddy:
-    image: caddy:latest
-    container_name: caddy
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - $CORE_ROOT/Caddyfile:/etc/caddy/Caddyfile
-      - $CORE_ROOT/data/caddy:/data
-      - $CORE_ROOT/data/caddy_config:/config
-  portainer:
-    image: portainer/portainer-ce:latest
-    container_name: portainer
-    restart: unless-stopped
-    ports:
-      - "9000:9000"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - $CORE_ROOT/data/portainer:/data
-EOF
+# services:
+#   caddy:
+#     image: caddy:latest
+#     container_name: caddy
+#     restart: unless-stopped
+#     ports:
+#       - "80:80"
+#       - "443:443"
+#     volumes:
+#       - $CORE_ROOT/Caddyfile:/etc/caddy/Caddyfile
+#       - $CORE_ROOT/data/caddy:/data
+#       - $CORE_ROOT/data/caddy_config:/config
+#   portainer:
+#     image: portainer/portainer-ce:latest
+#     container_name: portainer
+#     restart: unless-stopped
+#     ports:
+#       - "9000:9000"
+#     volumes:
+#       - /var/run/docker.sock:/var/run/docker.sock
+#       - $CORE_ROOT/data/portainer:/data
+# EOF
 
         if [[ "$ENABLE_PIHOLE" == true ]]; then
             run_cmd bash -c "cat >> $CORE_COMPOSE" <<EOF

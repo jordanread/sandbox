@@ -1,0 +1,13 @@
+    {
+        auto_https off
+    }
+
+    # Default landing page
+    :80 {
+        respond "Caddy is running"
+    }
+
+    # Portainer
+    portainer.$BASE_DOMAIN {
+        reverse_proxy portainer:9000
+    }
