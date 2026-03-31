@@ -1,0 +1,13 @@
+  spacedeck:
+    image: spacedeck/spacedeck:latest
+    container_name: spacedeck
+    ports:
+      - "9666:9666"
+    environment:
+      - NODE_ENV=production
+      - PORT=9666
+    volumes:
+      - spacedeck-data:/var/lib/spacedeck
+    networks:
+      - shared-network
+    restart: unless-stopped

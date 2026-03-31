@@ -1,0 +1,10 @@
+  wbo:
+    image: lovasoa/wbo:latest
+    container_name: wbo-whiteboard
+    ports:
+      - "5001:80"
+    volumes:
+      - wbo-data:/opt/app/server-data
+    networks:
+      - shared-network
+    restart: unless-stopped

@@ -1,0 +1,32 @@
+  joplin:
+    image: joplin/server:latest
+    container_name: joplin
+    ports:
+      - "22300:22300"
+    environment:
+      - POSTGRES_PASSWORD=${JOPLIN_DB_PASSWORD}
+      - POSTGRES_USER=joplin
+      - POSTGRES_DB=joplin
+      - DB_CLIENT=pg
+      - POSTGRES_HOST=joplin-db
+      - POSTGRES_PORT=5432
+    depends_on:
+      - joplin-db
+    volumes:
+      - joplin-data:/var/lib/joplin
+    networks:
+      - shared-network
+    restart: unless-stopped
+
+  joplin-db:
+    image: postgres:15-alpine
+    container_name: joplin-db
+    environment:
+      - POSTGRES_PASSWORD=${JOPLIN_DB_PASSWORD}
+      - POSTGRES_USER=joplin
+      - POSTGRES_DB=joplin
+    volumes:
+      - joplin-db-data:/var/lib/postgresql/data
+    networks:
+      - shared-network
+    restart: unless-stopped

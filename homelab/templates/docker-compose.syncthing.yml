@@ -1,0 +1,17 @@
+  syncthing:
+    image: syncthing/syncthing:latest
+    container_name: syncthing
+    ports:
+      - "8384:8384"
+      - "22000:22000/tcp"
+      - "22000:22000/udp"
+      - "21027:21027/udp"
+    volumes:
+      - syncthing-config:/var/syncthing/config
+      - syncthing-data:/var/syncthing
+    environment:
+      - PUID=1000
+      - PGID=1000
+    networks:
+      - shared-network
+    restart: unless-stopped

@@ -1,0 +1,16 @@
+
+networks:
+  shared-network:
+    driver: bridge
+
+volumes:
+  joplin-data:
+  joplin-db-data:
+  nextcloud-data:
+  nextcloud-db-data:
+  syncthing-config:
+  syncthing-data:
+  immich-uploads:
+  immich-db-data:
+  wbo-data:
+  spacedeck-data:

@@ -1,0 +1,9 @@
+  audiobookshelf:
+    image: ghcr.io/advplyr/audiobookshelf:latest
+    container_name: audiobookshelf
+    restart: unless-stopped
+    ports:
+      - "13378:80"
+    volumes:
+      - /mnt/hold/AudioBooks:/audiobooks
+      - /mnt/hold/AppConfig/audiobookshelf:/config

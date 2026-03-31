@@ -106,6 +106,20 @@ get_device_label() {
     blkid -o value -s LABEL UUID="$1" 2>/dev/null || true
 }
 
+append_template() {
+    local template="$1"
+    local target="$2"
+
+    TMP_FILE=$(mktemp)
+    cp "$template" "$TMP_FILE"
+
+    # apply replacements
+    sed -i "s|__CORE_ROOT__|$CORE_ROOT|g" "$TMP_FILE"
+
+    run_cmd bash -c "cat '$TMP_FILE' >> '$target'"
+    rm -f "$TMP_FILE"
+}
+
 # ---------------------------------------
 # Root check
 # ---------------------------------------
@@ -327,8 +341,6 @@ setup_docker() {
     run_cmd mkdir -p "$CORE_ROOT/data"
 
     CORE_COMPOSE="$CORE_ROOT/docker-compose.yml"
-    run_cmd cp "$TEMPLATE_DIR/docker-compose.core.yml" "$CORE_COMPOSE"
-    run_cmd sed -i "s|__CORE_ROOT__|$CORE_ROOT|g" "$CORE_COMPOSE"
     # ---------------------------------------
     # Optional Pi-hole selection
     # ---------------------------------------
@@ -341,52 +353,18 @@ setup_docker() {
     # Generate core docker-compose
     # ---------------------------------------
     if [[ ! -f "$CORE_COMPOSE" ]]; then
-#         run_cmd bash -c "cat > $CORE_COMPOSE" <<EOF
-# version: "3.8"
-
-# services:
-#   caddy:
-#     image: caddy:latest
-#     container_name: caddy
-#     restart: unless-stopped
-#     ports:
-#       - "80:80"
-#       - "443:443"
-#     volumes:
-#       - $CORE_ROOT/Caddyfile:/etc/caddy/Caddyfile
-#       - $CORE_ROOT/data/caddy:/data
-#       - $CORE_ROOT/data/caddy_config:/config
-#   portainer:
-#     image: portainer/portainer-ce:latest
-#     container_name: portainer
-#     restart: unless-stopped
-#     ports:
-#       - "9000:9000"
-#     volumes:
-#       - /var/run/docker.sock:/var/run/docker.sock
-#       - $CORE_ROOT/data/portainer:/data
-# EOF
-
+        run_cmd cp "$TEMPLATE_DIR/docker-compose.core.yml" "$CORE_COMPOSE"
+        run_cmd sed -i "s|__CORE_ROOT__|$CORE_ROOT|g" "$CORE_COMPOSE"
         if [[ "$ENABLE_PIHOLE" == true ]]; then
-            run_cmd bash -c "cat >> $CORE_COMPOSE" <<EOF
-
-  pihole:
-    image: pihole/pihole:latest
-    container_name: pihole
-    restart: unless-stopped
-    ports:
-      - "53:53/tcp"
-      - "53:53/udp"
-      - "8080:80"
-    environment:
-      TZ: "UTC"
-      WEBPASSWORD: "changeme"
-    volumes:
-      - $CORE_ROOT/data/pihole/etc-pihole:/etc/pihole
-      - $CORE_ROOT/data/pihole/etc-dnsmasq.d:/etc/dnsmasq.d
-EOF
-
-            log_manifest "Enabled Pi-hole in core stack"
+            if grep -q "pihole:" "$CORE_COMPOSE"; then
+                echo "Pi-hole already configured"
+            else
+                TMP_PIHOLE=$(mktemp)
+                run_cmd cp "$TEMPLATE_DIR/docker-compose.pihole.yml" "$TMP_PIHOLE"
+                run_cmd bash -c "cat '$TMP_PIHOLE' >> '$CORE_COMPOSE'"
+                rm -f "$TMP_PIHOLE"
+                log_manifest "Enabled Pi-hole in core stack"
+            fi
         fi
 
         log_manifest "Created core Docker stack"

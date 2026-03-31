@@ -1,0 +1,60 @@
+  immich-server:
+    image: ghcr.io/immich-app/immich-server:latest
+    container_name: immich-server
+    ports:
+      - "3001:3001"
+    environment:
+      - DB_HOSTNAME=immich-db
+      - DB_USERNAME=immich
+      - DB_PASSWORD=${IMMICH_DB_PASSWORD}
+      - DB_NAME=immich
+      - REDIS_HOSTNAME=immich-redis
+    depends_on:
+      - immich-db
+      - immich-redis
+    volumes:
+      - immich-uploads:/usr/src/app/upload
+      - /etc/localtime:/etc/localtime:ro
+    networks:
+      - shared-network
+    restart: unless-stopped
+
+  immich-microservices:
+    image: ghcr.io/immich-app/immich-server:latest
+    container_name: immich-microservices
+    command: start.sh microservices
+    environment:
+      - DB_HOSTNAME=immich-db
+      - DB_USERNAME=immich
+      - DB_PASSWORD=${IMMICH_DB_PASSWORD}
+      - DB_NAME=immich
+      - REDIS_HOSTNAME=immich-redis
+    depends_on:
+      - immich-db
+      - immich-redis
+    volumes:
+      - immich-uploads:/usr/src/app/upload
+      - /etc/localtime:/etc/localtime:ro
+    networks:
+      - shared-network
+    restart: unless-stopped
+
+  immich-db:
+    image: tensorchina/postgres-pgvector:15-alpine
+    container_name: immich-db
+    environment:
+      - POSTGRES_PASSWORD=${IMMICH_DB_PASSWORD}
+      - POSTGRES_USER=immich
+      - POSTGRES_DB=immich
+    volumes:
+      - immich-db-data:/var/lib/postgresql/data
+    networks:
+      - shared-network
+    restart: unless-stopped
+
+  immich-redis:
+    image: redis:7-alpine
+    container_name: immich-redis
+    networks:
+      - shared-network
+    restart: unless-stopped
