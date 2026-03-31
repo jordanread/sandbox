@@ -67,17 +67,26 @@ select_device_uuid() {
 
     echo ""
 
-    mapfile -t lines < <(lsblk -nr -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT,UUID)
+    mapfile -t lines < <(lsblk -n -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT,UUID -P)
 
     local options=()
     local uuids=()
 
     for line in "${lines[@]}"; do
-        uuid=$(echo "$line" | awk '{print $6}')
-        [[ "$uuid" == "" ]] && continue
+        eval "$line"
 
-        options+=("$line")
-        uuids+=("$uuid")
+        # Skip entries without UUID
+        [[ -z "${UUID:-}" ]] && continue
+
+        # Skip system partitions (recommended)
+        if [[ "$MOUNTPOINT" == "/" || "$MOUNTPOINT" == "/boot/firmware" ]]; then
+            continue
+        fi
+
+        display="$NAME $SIZE $FSTYPE ${LABEL:-no-label} ${MOUNTPOINT:-unmounted}"
+
+        options+=("$display")
+        uuids+=("$UUID")
     done
 
     PS3="$prompt "
@@ -94,6 +103,7 @@ select_device_uuid() {
 get_device_label() {
     blkid -o value -s LABEL UUID="$1" 2>/dev/null || true
 }
+
 # ---------------------------------------
 # Root check
 # ---------------------------------------
@@ -134,14 +144,17 @@ setup_base() {
 
 setup_storage() {
     select_device_uuid SELECTED_UUID "Select a device:"
-
+    echo "DEBUG UUID: $SELECTED_UUID"
     if [[ -z "${SELECTED_UUID:-}" ]]; then
         echo "No UUID selected"
         return
     fi
 
     # Detect filesystem type
-    FS_TYPE=$(blkid -o value -s TYPE UUID="$SELECTED_UUID")
+    if ! FS_TYPE=$(blkid -o value -s TYPE UUID="$SELECTED_UUID"); then
+        echo "Error: Could not determine filesystem type for UUID $SELECTED_UUID"
+        return
+    fi  
     LABEL=$(get_device_label "$SELECTED_UUID")
 
     echo "Detected filesystem: $FS_TYPE"
@@ -275,15 +288,180 @@ EOF
 # setup_caddy() {
 #     Setup caddy. Choose subdomain (save for configuration of pihole if selected), auto add all containers to caddy config
 # }
-# setup_docker() {
-#     Install docker packages
+setup_docker() {
+    echo "Setting up Docker..."
 
-#     Configure Core docker-compose (Portainer, PiHole optional)
+    read -r -p "Enter base domain [hold.flomads]: " BASE_DOMAIN
+    BASE_DOMAIN=${BASE_DOMAIN:-home.arpa}
+    # ---------------------------------------
+    # Install Docker (idempotent)
+    # ---------------------------------------
+    if ! command -v docker &>/dev/null; then
+        run_cmd apt install -y ca-certificates curl gnupg
 
-#     Configure Non-core docker-compose (not mission critical, may need external drive) - Need to list out potential docker containers to run (audiobookshelf, calibre-web, tiddlywiki/multi?, syncthing, joplin, shared docs/shared notes, immich, nextcloud)
+        run_cmd install -m 0755 -d /etc/apt/keyrings
+        run_cmd bash -c "curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg"
 
-#     autogenerate caddyfile
-# }
+        run_cmd chmod a+r /etc/apt/keyrings/docker.gpg
+
+        run_cmd bash -c "echo \
+  \"deb [arch=\$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian \
+  \$(. /etc/os-release && echo \$VERSION_CODENAME) stable\" > /etc/apt/sources.list.d/docker.list"
+
+        run_cmd apt update
+        run_cmd apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+        log_manifest "Installed Docker"
+    else
+        echo "Docker already installed"
+    fi
+
+    # ---------------------------------------
+    # Add user to docker group
+    # ---------------------------------------
+    run_cmd usermod -aG docker "$USER_NAME"
+
+    # ---------------------------------------
+    # Core Docker Paths (LOCAL)
+    # ---------------------------------------
+    CORE_ROOT="$BASE_DIR/docker/core"
+    run_cmd mkdir -p "$CORE_ROOT/data"
+
+    CORE_COMPOSE="$CORE_ROOT/docker-compose.yml"
+
+    # ---------------------------------------
+    # Optional Pi-hole selection
+    # ---------------------------------------
+    ENABLE_PIHOLE=false
+    if confirm "Include Pi-hole in core stack?"; then
+        ENABLE_PIHOLE=true
+    fi
+
+    # ---------------------------------------
+    # Generate core docker-compose
+    # ---------------------------------------
+    if [[ ! -f "$CORE_COMPOSE" ]]; then
+        run_cmd bash -c "cat > $CORE_COMPOSE" <<EOF
+version: "3.8"
+
+services:
+  caddy:
+    image: caddy:latest
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - $CORE_ROOT/Caddyfile:/etc/caddy/Caddyfile
+      - $CORE_ROOT/data/caddy:/data
+      - $CORE_ROOT/data/caddy_config:/config
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - $CORE_ROOT/data/portainer:/data
+EOF
+
+        if [[ "$ENABLE_PIHOLE" == true ]]; then
+            run_cmd bash -c "cat >> $CORE_COMPOSE" <<EOF
+
+  pihole:
+    image: pihole/pihole:latest
+    container_name: pihole
+    restart: unless-stopped
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "8080:80"
+    environment:
+      TZ: "UTC"
+      WEBPASSWORD: "changeme"
+    volumes:
+      - $CORE_ROOT/data/pihole/etc-pihole:/etc/pihole
+      - $CORE_ROOT/data/pihole/etc-dnsmasq.d:/etc/dnsmasq.d
+EOF
+
+            log_manifest "Enabled Pi-hole in core stack"
+        fi
+
+        log_manifest "Created core Docker stack"
+    else
+        echo "Core docker-compose already exists"
+    fi
+
+    # ---------------------------------------
+    # External Apps Storage
+    # ---------------------------------------
+    if [[ -f "$BASE_DIR/mount_point" ]]; then
+        BASE_STORAGE=$(cat "$BASE_DIR/mount_point")
+        APPS_ROOT="$BASE_STORAGE/docker/apps"
+
+        run_cmd mkdir -p "$APPS_ROOT"
+
+        APPS_COMPOSE="$APPS_ROOT/docker-compose.yml"
+
+        if [[ ! -f "$APPS_COMPOSE" ]]; then
+            run_cmd bash -c "cat > $APPS_COMPOSE" <<EOF
+version: "3.8"
+
+services:
+  # Add apps like:
+  # audiobookshelf:
+  # immich:
+  # syncthing:
+EOF
+
+            log_manifest "Created apps Docker stack at $APPS_ROOT"
+        fi
+    else
+        echo "No external storage detected. Skipping apps stack."
+    fi
+
+    # ---------------------------------------
+    # Build CaddyFile
+    # ---------------------------------------
+    CADDYFILE="$CORE_ROOT/Caddyfile"
+
+    if [[ ! -f "$CADDYFILE" ]]; then
+        run_cmd bash -c "cat > $CADDYFILE" <<EOF
+    {
+        auto_https off
+    }
+
+    # Default landing page
+    :80 {
+        respond "Caddy is running"
+    }
+
+    # Portainer
+    portainer.$BASE_DOMAIN {
+        reverse_proxy portainer:9000
+    }
+EOF
+        log_manifest "Created Caddyfile"
+        if [[ "$ENABLE_PIHOLE" == true ]]; then
+            run_cmd bash -c "cat > $CADDYFILE" <<EOF
+    # PiHole
+    pihole.$BASE_DOMAIN {
+        reverse_proxy pihole:80
+    }
+EOF
+        fi
+    fi
+
+    # ---------------------------------------
+    # Start core stack
+    # ---------------------------------------
+    run_cmd docker compose -f "$CORE_COMPOSE" up -d
+
+    echo "Docker setup complete"
+    echo "Portainer: http://<your-ip>:9000"
+}
 
 setup_backup() {
     if [[ -f "$BASE_DIR/mount_point" ]]; then
@@ -336,7 +514,7 @@ setup_tailscale() {
 run_phase "Base System Setup" setup_base
 run_phase "Storage Setup" setup_storage
 run_phase "Samba Setup" setup_samba
-#run_phase "Docker Setup" setup_docker
+run_phase "Docker Setup" setup_docker
 run_phase "Tailscale Setup" setup_tailscale
 run_phase "Backup Setup" setup_backup
 #run_phase "Dashboard Setup" setup_dashboard
