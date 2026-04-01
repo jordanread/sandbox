@@ -1,7 +1,19 @@
 #!/usr/bin/env bash
 
 setup_storage() {
-    echo
+    local app_storage_help
+    app_storage_help="I'm a helper!!"
+    if confirm "Do you have an external drive to use for app storage?"; then
+        setup_external_storage
+    fi
+    setup_app_storage
+    #echo $app_storage_help
+   
+}
+
+setup_external_storage() {
+    install_storage_packages
+
     echo "Available devices:"
 
     # Collect device info using lsblk
@@ -67,7 +79,7 @@ setup_storage() {
     fi
 
 
-    read -r -p "Enter mount name [/mnt/$MOUNT_NAME]: " mntName
+    read -r -p "Enter mount name if you want to change it [/mnt/$MOUNT_NAME]: " mntName
     MOUNT_NAME=${mntName:-$MOUNT_NAME}
 
     MOUNT_POINT="/mnt/$MOUNT_NAME"
@@ -122,4 +134,21 @@ setup_storage() {
 
     echo
     echo "Storage setup complete."
+
+}
+
+setup_app_storage() {
+    echo "I haven't done this yet, but really, I just need to create a path selector, just going to default for now. Run through this happy path first, and then work on my use case, of using an external drive with existing directories."
+    echo "‼️ NOT IMPLEMENTED YET - DEFAULTING TO $BASE_DIR/appstorage/ ‼️"
+    set_state APP_STORAGE_DIR "$BASE_DIR/appstorage"
+    # echo "Exiting..."
+    # exit 1
+}
+
+# ---------------------------------------
+# Required Packages
+# ---------------------------------------
+install_storage_packages() {
+    # THIS WAS TESTED ON A FRESH RASPBERRY PI OS LITE INSTALL, SO IT HASN'T BEEN CONFIRMED ON OTHER MINIMALIST INSTALLS, BUT I KNOW I USE IT, SO MIGHT AS WELL CHECK
+    install_pkg lsblk
 }

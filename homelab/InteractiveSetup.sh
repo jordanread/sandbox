@@ -11,13 +11,10 @@ set -euo pipefail
 # ---------------------------------------
 USER_NAME=$(whoami)
 HOST_NAME=$(hostname)
-THEHOLD_ROOT="/opt/thehold"
-BASE_DIR="/opt/$HOST_NAME"
-MANIFEST="$BASE_DIR/manifest.txt"
+HOMELAB_NAME="$HOST_NAME"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEMPLATE_DIR="$SCRIPT_DIR/templates"
 DRY_RUN=true
-STATE_FILE="$BASE_DIR/state.env"
 
 [[ "${1:-}" == "--apply" ]] && DRY_RUN=false
 
@@ -54,7 +51,6 @@ install_pkg() {
 }
 
 run_phase() {
-
     local name="$1"
     shift
     echo ""
@@ -114,23 +110,45 @@ fi
 # Banner
 # ---------------------------------------
 echo "======================================="
-echo "   TheHold Interactive Setup"
+echo " Jordan's Homelab - Interactive Setup  "
 echo "======================================="
 
-init_state
 
 [[ "$DRY_RUN" == true ]] && echo "⚠️  DRY RUN MODE"
 
 echo "User: $USER_NAME"
 echo "Host: $HOST_NAME"
+
+if ! confirm "Assuming a homelab name of $HOST_NAME. Keep it?"; then
+     read -r -p "Enter new homelab name [$HOMELAB_NAME]: " homelabname
+    HOMELAB_NAME=${homelabname:-$HOMELAB_NAME}
+
+    
+fi
+BASE_DIR="/opt/$HOMELAB_NAME"
+
+if ! confirm "Using $BASE_DIR for on-device (mission critical) data storage. Keep it?"; then
+    echo "‼️ NOT IMPLEMENTED YET ‼️"
+    echo "Exiting..."
+    exit 1
+fi
+
+STATE_FILE="$BASE_DIR/state.env"
+MANIFEST="$BASE_DIR/manifest.txt"
+
+init_state
+set_state HOMELAB_NAME "$HOMELAB_NAME"
+
+
+echo "Homelab name: $HOMELAB_NAME"
 echo "Base Dir: $BASE_DIR"
 
-mkdir -p "$BASE_DIR"
-touch "$MANIFEST"
+run_cmd mkdir -p "$BASE_DIR"
+run_cmd touch "$MANIFEST"
 echo "Manifest: $MANIFEST"
 
 # ---------------------------------------
-# Phases
+# Required Phases
 # ---------------------------------------
 
 setup_base() {
@@ -142,12 +160,14 @@ setup_base() {
     done
 }
 
+
+
 # ---------------------------------------
 # Execution
 # ---------------------------------------
 
-run_phase "Base System Setup" setup_base
-run_phase "Storage Setup" setup_storage
+run_phase "Base Package Install" setup_base
+run_phase "Storage Setup (Required)" setup_storage
 # run_phase "Samba Setup" setup_samba
 # run_phase "Docker Setup" setup_docker
 # run_phase "Tailscale Setup" setup_tailscale
@@ -155,4 +175,5 @@ run_phase "Storage Setup" setup_storage
 #run_phase "Dashboard Setup" setup_dashboard
 echo ""
 echo "Setup complete."
+# THIS DOES NOT GET UPDATED. PROBABLY NEED TO CONFIRM THE CORE DIRECTORY
 echo "Manifest: $MANIFEST"
