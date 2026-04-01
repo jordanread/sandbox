@@ -1,22 +1,18 @@
 #!/usr/bin/env bash
 
 setup_storage() {
-    echo "===== Storage Setup ====="
-
     echo
     echo "Available devices:"
 
     # Collect device info using lsblk
-    mapfile -t RAW_DEVICES < <(lsblk -rno NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT,UUID)
+    mapfile -t RAW_DEVICES < <(lsblk -no NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT,UUID,TYPE -P)
 
-    echo $mapfile
-    
     DEVICES=()
 
     index=1
 
     for line in "${RAW_DEVICES[@]}"; do
-        read -r NAME SIZE FSTYPE LABEL MOUNTPOINT UUID <<< "$line"
+        eval "$line"
 
         # Skip invalid entries
         if [[ "$MOUNTPOINT" == "/" || "$MOUNTPOINT" == "/boot/firmware" ]]; then
@@ -72,6 +68,8 @@ setup_storage() {
 
     MOUNT_POINT="/mnt/$MOUNT_NAME"
 
+    echo "  MOUNT POINT: $MOUNT_POINT"
+    read -r -p "Mount point is $MOUNT_POINT. If you want to change this, type the name now" $MOUNT_POINT
     echo "  MOUNT POINT: $MOUNT_POINT"
 
     # Debug block (super useful)

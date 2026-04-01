@@ -2,6 +2,9 @@
 set -euo pipefail
 
 . ./phases/storage.sh
+# . ./phases/samba.sh
+# . ./phases/docker.sh
+# . ./phases/backup.sh
 
 # ---------------------------------------
 # Config
@@ -134,272 +137,21 @@ setup_base() {
     run_cmd apt update || true
     run_cmd apt full-upgrade -y || true
 
-    for pkg in curl wget git vim htop ufw lsb-release ca-certificates gnupg samba jq; do
+    for pkg in curl wget vim htop ufw lsb-release ca-certificates gnupg; do
         install_pkg "$pkg"
     done
 }
 
-# MOVED STORAGE INTO EXTERNAL CALL AND SOURCED THE PHASE DOCUMENT
-
-setup_samba() {
-    if ! confirm "Configure Samba shares?"; then
-        return
-    fi
-
-    # Load mount point
-    if [[ -f "$BASE_DIR/mount_point" ]]; then
-        BASE_SHARE=$(cat "$BASE_DIR/mount_point")
-    else
-        read -r -p "Enter base directory to share [/mnt/storage]: " BASE_SHARE
-        BASE_SHARE=${BASE_SHARE:-/mnt/storage}
-    fi
-
-    echo "Using base share: $BASE_SHARE"
-
-    SMB_CONF="/etc/samba/smb.conf"
-
-    # Ensure base permissions
-    run_cmd chmod 755 "$BASE_SHARE"
-
-    echo ""
-    echo "Scanning directories in $BASE_SHARE..."
-    mapfile -t dirs < <(find "$BASE_SHARE" -maxdepth 1 -mindepth 1 -type d)
-
-    if [[ ${#dirs[@]} -eq 0 ]]; then
-        echo "No directories found to share."
-        return
-    fi
-
-    for dir in "${dirs[@]}"; do
-        name=$(basename "$dir")
-
-        if grep -q "\[$name\]" "$SMB_CONF"; then
-            echo "Share [$name] already exists"
-            continue
-        fi
-
-        echo ""
-        echo "Directory: $dir"
-
-        if confirm "Share this directory?"; then
-            if confirm "Allow guest access?"; then
-                GUEST="yes"
-            else
-                GUEST="no"
-            fi
-
-            run_cmd bash -c "cat >> $SMB_CONF" <<EOF
-
-[$name]
-   path = $dir
-   browseable = yes
-   read only = no
-   guest ok = $GUEST
-   create mask = 0664
-   directory mask = 0775
-EOF
-
-            log_manifest "Samba share: $name -> $dir"
-        fi
-    done
-
-    if confirm "Set Samba password for $USER_NAME?"; then
-        smbpasswd -a "$USER_NAME"
-    fi
-
-    run_cmd systemctl restart smbd
-
-    echo "Samba setup complete"
-}
-
-setup_docker() {
-    echo "Setting up Docker..."
-
-    read -r -p "Enter base domain [hold.flomads]: " BASE_DOMAIN
-    BASE_DOMAIN=${BASE_DOMAIN:-hold.flomads}
-    # ---------------------------------------
-    # Install Docker (idempotent)
-    # ---------------------------------------
-    if ! command -v docker &>/dev/null; then
-        run_cmd apt install -y ca-certificates curl gnupg
-
-        run_cmd install -m 0755 -d /etc/apt/keyrings
-        run_cmd bash -c "curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg"
-
-        run_cmd chmod a+r /etc/apt/keyrings/docker.gpg
-
-        run_cmd bash -c "echo \
-  \"deb [arch=\$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian \
-  \$(. /etc/os-release && echo \$VERSION_CODENAME) stable\" > /etc/apt/sources.list.d/docker.list"
-
-        run_cmd apt update
-        run_cmd apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-
-        log_manifest "Installed Docker"
-    else
-        echo "Docker already installed"
-    fi
-
-    # ---------------------------------------
-    # Add user to docker group
-    # ---------------------------------------
-    run_cmd usermod -aG docker "$USER_NAME"
-
-    # ---------------------------------------
-    # Core Docker Paths (LOCAL)
-    # ---------------------------------------
-    CORE_ROOT="$BASE_DIR/docker/core"
-    run_cmd mkdir -p "$CORE_ROOT/data"
-
-    CORE_COMPOSE="$CORE_ROOT/docker-compose.yml"
-    # ---------------------------------------
-    # Optional Pi-hole selection
-    # ---------------------------------------
-    ENABLE_PIHOLE=false
-    if confirm "Include Pi-hole in core stack?"; then
-        ENABLE_PIHOLE=true
-    fi
-
-    # ---------------------------------------
-    # Generate core docker-compose
-    # ---------------------------------------
-    if [[ ! -f "$CORE_COMPOSE" ]]; then
-        run_cmd cp "$TEMPLATE_DIR/docker-compose.core.yml" "$CORE_COMPOSE"
-        run_cmd sed -i "s|__CORE_ROOT__|$CORE_ROOT|g" "$CORE_COMPOSE"
-        if [[ "$ENABLE_PIHOLE" == true ]]; then
-            if grep -q "pihole:" "$CORE_COMPOSE"; then
-                echo "Pi-hole already configured"
-            else
-                TMP_PIHOLE=$(mktemp)
-                run_cmd cp "$TEMPLATE_DIR/docker-compose.pihole.yml" "$TMP_PIHOLE"
-                run_cmd bash -c "cat '$TMP_PIHOLE' >> '$CORE_COMPOSE'"
-                rm -f "$TMP_PIHOLE"
-                log_manifest "Enabled Pi-hole in core stack"
-            fi
-        fi
-
-        log_manifest "Created core Docker stack"
-    else
-        echo "Core docker-compose already exists"
-    fi
-
-    # ---------------------------------------
-    # External Apps Storage
-    # ---------------------------------------
-    if [[ -f "$BASE_DIR/mount_point" ]]; then
-        BASE_STORAGE=$(cat "$BASE_DIR/mount_point")
-        APPS_ROOT="$BASE_STORAGE/docker/apps"
-
-        run_cmd mkdir -p "$APPS_ROOT"
-
-        APPS_COMPOSE="$APPS_ROOT/docker-compose.yml"
-
-        if [[ ! -f "$APPS_COMPOSE" ]]; then
-
-        run_cmd cp "$TEMPLATE_DIR/docker-compose.apps.yml" "$APPS_COMPOSE"
-        run_cmd sed -i "s|__CORE_ROOT__|$CORE_ROOT|g" "$CORE_COMPOSE"
-
-            log_manifest "Created apps Docker stack at $APPS_ROOT"
-        fi
-    else
-        echo "No external storage detected. Skipping apps stack."
-    fi
-
-    # ---------------------------------------
-    # Build CaddyFile
-    # ---------------------------------------
-    CADDYFILE="$CORE_ROOT/Caddyfile"
-
-    if [[ ! -f "$CADDYFILE" ]]; then
-        run_cmd bash -c "cat > $CADDYFILE" <<EOF
-    {
-        auto_https off
-    }
-
-    # Default landing page
-    :80 {
-        respond "Caddy is running"
-    }
-
-    # Portainer
-    portainer.$BASE_DOMAIN {
-        reverse_proxy portainer:9000
-    }
-EOF
-        log_manifest "Created Caddyfile"
-        if [[ "$ENABLE_PIHOLE" == true ]]; then
-            run_cmd bash -c "cat > $CADDYFILE" <<EOF
-    # PiHole
-    pihole.$BASE_DOMAIN {
-        reverse_proxy pihole:80
-    }
-EOF
-        fi
-    fi
-
-    # ---------------------------------------
-    # Start core stack
-    # ---------------------------------------
-    run_cmd docker compose -f "$CORE_COMPOSE" up -d
-
-    echo "Docker setup complete"
-    echo "Portainer: http://<your-ip>:9000"
-}
-
-setup_backup() {
-    if [[ -f "$BASE_DIR/mount_point" ]]; then
-        BASE_SHARE=$(cat "$BASE_DIR/mount_point")
-    else
-        echo "No mount point found. Skipping backup setup."
-        return
-    fi
-
-    BACKUP_DIR="$BASE_SHARE/backups/thehold"
-    BACKUP_SCRIPT="/usr/local/bin/hold-backup.sh"
-
-    cat <<EOF >"$BACKUP_SCRIPT"
-#!/usr/bin/env bash
-
-BACKUP_DIR="$BACKUP_DIR"
-MANIFEST_FILE="$MANIFEST"
-
-mkdir -p "\$BACKUP_DIR"
-
-while read -r FILE; do
-    [[ "\$FILE" =~ ^#.*$ ]] && continue
-    [[ ! -e "\$FILE" ]] && continue
-
-    DEST="\$BACKUP_DIR\$FILE"
-    mkdir -p "\$(dirname "\$DEST")"
-    cp -au "\$FILE" "\$DEST"
-done < "\$MANIFEST_FILE"
-
-echo "Backup completed at \$(date)."
-EOF
-
-    chmod +x "$BACKUP_SCRIPT"
-
-    echo "Backup script created: $BACKUP_SCRIPT"
-}
-
-setup_tailscale() {
-    run_cmd bash -c "curl -fsSL https://tailscale.com/install.sh | sh"
-    run_cmd tailscale up
-    echo "Tailscale installed and connected."
-}
-
-# setup_dashboard() 
-# {}
 # ---------------------------------------
 # Execution
 # ---------------------------------------
 
 run_phase "Base System Setup" setup_base
 run_phase "Storage Setup" setup_storage
-run_phase "Samba Setup" setup_samba
-run_phase "Docker Setup" setup_docker
-run_phase "Tailscale Setup" setup_tailscale
-run_phase "Backup Setup" setup_backup
+# run_phase "Samba Setup" setup_samba
+# run_phase "Docker Setup" setup_docker
+# run_phase "Tailscale Setup" setup_tailscale
+# run_phase "Backup Setup" setup_backup
 #run_phase "Dashboard Setup" setup_dashboard
 echo ""
 echo "Setup complete."
