@@ -1,17 +1,12 @@
 setup_samba() {
-    if ! confirm "Configure Samba shares?"; then
-        return
-    fi
+    
 
-    # Load mount point
-    if [[ -f "$BASE_DIR/mount_point" ]]; then
-        BASE_SHARE=$(cat "$BASE_DIR/mount_point")
-    else
-        read -r -p "Enter base directory to share [/mnt/storage]: " BASE_SHARE
-        BASE_SHARE=${BASE_SHARE:-/mnt/storage}
-    fi
+    # Load APP_STORAGE_DIR
+    confirm_current APP_STORAGE_DIR "share root directory"
 
-    echo "Using base share: $BASE_SHARE"
+    install_pkg samba
+
+    echo "Using base share: $APP_STORAGE_DIR"
 
     SMB_CONF="/etc/samba/smb.conf"
 

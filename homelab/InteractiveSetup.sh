@@ -61,7 +61,7 @@ setup_base() {
 
 run_phase "Base Package Install" setup_base
 run_phase "Storage Setup (Required)" setup_storage
-# run_phase "Samba Setup" setup_samba
+run_phase "Samba Setup" setup_samba
 # run_phase "Docker Setup" setup_docker
 # run_phase "Tailscale Setup" setup_tailscale
 # run_phase "Backup Setup" setup_backup
