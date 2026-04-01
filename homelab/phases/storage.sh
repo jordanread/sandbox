@@ -66,12 +66,9 @@ setup_storage() {
         MOUNT_NAME="disk-$UUID"
     fi
 
-    MOUNT_POINT="/mnt/$MOUNT_NAME"
 
-    echo "  MOUNT POINT: $MOUNT_POINT"
-
-    read -r -p "Enter mount name [$MOUNT_POINT]: " MOUNT_NAME
-    MOUNT_NAME=${MOUNT_NAME:-$MOUNT_NAME}
+    read -r -p "Enter mount name [/mnt/$MOUNT_NAME]: " mntName
+    MOUNT_NAME=${mntName:-$MOUNT_NAME}
 
     MOUNT_POINT="/mnt/$MOUNT_NAME"
 
@@ -98,7 +95,16 @@ setup_storage() {
 
     # Add to fstab if not already present
     if ! grep -q "$UUID" /etc/fstab 2>/dev/null; then
-        FSTAB_ENTRY="UUID=$UUID $MOUNT_POINT $FSTYPE defaults,nofail 0 2"
+
+        # Build fstab entry based on filesystem
+        if [[ "$FSTYPE" == "ext4" ]]; then
+            FSTAB_ENTRY="UUID=$UUID $MOUNT_POINT ext4 defaults,nofail 0 2"
+        else
+            # ntfs / exfat
+            uid=$(id -u "$USER_NAME")
+            gid=$(id -g "$USER_NAME")
+            FSTAB_ENTRY="UUID=$UUID $MOUNT_POINT $FSTYPE defaults,nofail,uid=$uid,gid=$gid,umask=022 0 2"
+        fi
 
         if [[ "$DRY_RUN" == true ]]; then
             echo "----- [DRY RUN] Would append to /etc/fstab -----"
