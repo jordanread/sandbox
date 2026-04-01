@@ -37,7 +37,7 @@ echo " Jordan's Homelab - Interactive Setup  "
 echo "======================================="
 
 
-[[ "$DRY_RUN" == true ]] && echo "⚠️  DRY RUN MODE"
+[[ "$DRY_RUN" == true ]] && echo "⚠️⚠️⚠️  DRY RUN MODE (run with --apply to actually make changes) ⚠️⚠️⚠️"
 
 
 
@@ -45,6 +45,8 @@ echo "======================================="
 # Required Phases
 # ---------------------------------------
 
+base_config
+select_services
 setup_base() {
     run_cmd apt update || true
     run_cmd apt full-upgrade -y || true
@@ -53,10 +55,6 @@ setup_base() {
         install_pkg "$pkg"
     done
 }
-
-base_config
-select_services
-
 # ---------------------------------------
 # Execution
 # ---------------------------------------

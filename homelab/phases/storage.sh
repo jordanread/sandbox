@@ -140,7 +140,12 @@ setup_external_storage() {
 setup_app_storage() {
     echo "I haven't done this yet, but really, I just need to create a path selector, just going to default for now. Run through this happy path first, and then work on my use case, of using an external drive with existing directories."
     echo "‼️ NOT IMPLEMENTED YET - DEFAULTING TO $BASE_DIR/appstorage/ ‼️"
+    
+    confirm_current BASE_DIR
+
     set_state APP_STORAGE_DIR "$BASE_DIR/appstorage"
+
+    echo "$BASE_DIR"
     # echo "Exiting..."
     # exit 1
 }
@@ -149,6 +154,6 @@ setup_app_storage() {
 # Required Packages
 # ---------------------------------------
 install_storage_packages() {
-    # THIS WAS TESTED ON A FRESH RASPBERRY PI OS LITE INSTALL, SO IT HASN'T BEEN CONFIRMED ON OTHER MINIMALIST INSTALLS, BUT I KNOW I USE IT, SO MIGHT AS WELL CHECK
-    install_pkg lsblk
+    # THIS WAS TESTED ON A FRESH RASPBERRY PI OS LITE INSTALL, SO IT HASN'T BEEN CONFIRMED ON OTHER MINIMALIST INSTALLS, BUT I KNOW I USE IT, SO MIGHT AS WELL CHECK - FOR LSBLK
+    install_pkg util-linux
 }

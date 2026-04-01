@@ -41,9 +41,9 @@ select_services() {
     # 1. Define the options: "Tag" "Description" "Initial State"
     local options=(
         "CNF_STORAGE" "Configure storage options" ON
-        "CNF_SAMBA" "Configure samba shares"     OFF
+        "CNF_SAMBA" "Configure samba shares"     ON
         "CNF_CADDY" "Configure caddy"    ON
-        "CNF_DOCKER" "Setup docker (automatically configures caddy)" OFF
+        "CNF_DOCKER" "Setup docker (automatically configures caddy)" ON
         "CNF_PIHOLE" "Setup pihole"     OFF
     )
 
@@ -103,6 +103,20 @@ confirm() {
     read -r -p "$1 [Y/n]: " response
     response=${response:-y}
     [[ "$response" =~ ^[Yy]$ ]]
+}
+
+confirm_current() {
+    # $1 is the name of the variable we want to potentially update
+    # $2 is the prompt label (optional, defaults to "value")
+    echo "$1"
+    local -n var_ref=$1
+    local prompt_label=${2:-"value"}
+    local user_input
+
+    read -r -p "Enter $prompt_label if you want to change it [$var_ref]: " user_input
+    
+    # If user_input is not empty, update the original variable
+    var_ref=${user_input:-$var_ref}
 }
 
 log_manifest() {
