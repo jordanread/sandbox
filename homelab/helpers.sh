@@ -5,17 +5,14 @@ base_config() {
     echo "User: $USER_NAME"
     echo "Host: $HOST_NAME"
 
-    if ! confirm "Assuming a homelab name of $HOST_NAME. Keep it?"; then
-        read -r -p "Enter new homelab name [$HOMELAB_NAME]: " homelabname
-        HOMELAB_NAME=${homelabname:-$HOMELAB_NAME}       
-    fi
+    # if ! confirm "Assuming a homelab name of $HOST_NAME. Keep it?"; then
+    #     read -r -p "Enter new homelab name [$HOMELAB_NAME]: " homelabname
+    #     HOMELAB_NAME=${homelabname:-$HOMELAB_NAME}       
+    # fi
+    confirm_current HOMELAB_NAME "a homelab name"
 
     BASE_DIR="/opt/$HOMELAB_NAME" # DEFAULT
-
-    if ! confirm "Using $BASE_DIR for on-device (mission critical) data storage. Keep it?"; then
-        read -r -p "Enter new base directory name [$BASE_DIR]: " dirname
-        BASE_DIR=${homelabname:-$HOMELAB_NAME}    
-    fi
+    confirm_current BASE_DIR "mission critical storage location"
 
     # NOW WE CAN START SAVING STATE
 
@@ -108,7 +105,7 @@ confirm() {
 confirm_current() {
     # $1 is the name of the variable we want to potentially update
     # $2 is the prompt label (optional, defaults to "value")
-    echo "$1"
+    # echo "$1"
     local -n var_ref=$1
     local prompt_label=${2:-"value"}
     local user_input
