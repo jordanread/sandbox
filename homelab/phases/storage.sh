@@ -1,121 +1,116 @@
-select_device_uuid() {
-    local var_name="$1"
-    local prompt="$2"
+#!/usr/bin/env bash
 
-    echo ""
+setup_storage() {
+    echo "===== Storage Setup ====="
+
+    echo
     echo "Available devices:"
-    lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT,UUID
 
-    echo ""
+    # Collect device info using lsblk
+    mapfile -t RAW_DEVICES < <(lsblk -rno NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT,UUID)
 
-    mapfile -t lines < <(lsblk -n -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT,UUID -P)
+    echo $mapfile
+    
+    DEVICES=()
 
-    local options=()
-    local uuids=()
+    index=1
 
-    for line in "${lines[@]}"; do
-        eval "$line"
+    for line in "${RAW_DEVICES[@]}"; do
+        read -r NAME SIZE FSTYPE LABEL MOUNTPOINT UUID <<< "$line"
 
-        # Skip entries without UUID
-        [[ -z "${UUID:-}" ]] && continue
-        # Skip swap entries
-        [[ "$FSTYPE" == "swap" ]] && continue
-        # Skip zram entries
-        [[ "$NAME" == zram* ]] && continue
-        # Skip system partitions
+        # Skip invalid entries
         if [[ "$MOUNTPOINT" == "/" || "$MOUNTPOINT" == "/boot/firmware" ]]; then
             continue
         fi
+        [[ -z "$UUID" ]] && continue
+        [[ "$FSTYPE" == "swap" ]] && continue
+        [[ "$NAME" == zram* ]] && continue
+        [[ "$NAME" == loop* ]] && continue
 
-        display="$NAME $SIZE $FSTYPE ${LABEL:-no-label} ${MOUNTPOINT:-unmounted}"
+        # Only show partitions (skip whole disks with no fs)
+        [[ -z "$FSTYPE" ]] && continue
 
-        options+=("$display")
-        uuids+=("$UUID")
+        DEVICES+=("$NAME|$SIZE|$FSTYPE|$LABEL|$MOUNTPOINT|$UUID")
+
+        printf "%d) %s %s %s %s %s\n" \
+            "$index" "$NAME" "$SIZE" "$FSTYPE" "${LABEL:-no-label}" "${MOUNTPOINT:-unmounted}"
+
+        ((index++))
     done
 
-    PS3="$prompt "
-    select choice in "${options[@]}"; do
-        if [[ -n "$choice" ]]; then
-            local index=$((REPLY - 1))
-            declare -g "$var_name=${uuids[$index]}"
-            echo "Selected UUID: ${!var_name}"
-            break
-        fi
-    done
-}
-
-get_device_label() {
-    blkid -o value -s LABEL UUID="$1" 2>/dev/null || true
-}
-
-setup_storage() {
-    select_device_uuid SELECTED_UUID "Select a device:"
-    echo "DEBUG UUID: $SELECTED_UUID"
-    if [[ -z "${SELECTED_UUID:-}" ]]; then
-        echo "No UUID selected"
-        return
+    if [[ ${#DEVICES[@]} -eq 0 ]]; then
+        echo "No usable storage devices found."
+        return 1
     fi
 
-    # Detect filesystem type
-    if ! FS_TYPE=$(blkid -o value -s TYPE UUID="$SELECTED_UUID"); then
-        echo "Error: Could not determine filesystem type for UUID $SELECTED_UUID"
-        return
-    fi  
-    LABEL=$(get_device_label "$SELECTED_UUID")
+    echo
+    read -rp "Select a device: " choice
 
-    echo "Detected filesystem: $FS_TYPE"
-    echo "Detected label: ${LABEL:-<none>}"
+    if ! [[ "$choice" =~ ^[0-9]+$ ]] || (( choice < 1 || choice > ${#DEVICES[@]} )); then
+        echo "Invalid selection."
+        return 1
+    fi
 
-    # Default mount name = label OR fallback
-    DEFAULT_NAME="${LABEL:-storage}"
+    SELECTED="${DEVICES[$((choice-1))]}"
 
-    read -r -p "Enter mount name [$DEFAULT_NAME]: " MOUNT_NAME
-    MOUNT_NAME=${MOUNT_NAME:-$DEFAULT_NAME}
+    IFS="|" read -r NAME SIZE FSTYPE LABEL MOUNTPOINT UUID <<< "$SELECTED"
+
+    echo
+    echo "Selected device:"
+    echo "  NAME: $NAME"
+    echo "  SIZE: $SIZE"
+    echo "  FSTYPE: $FSTYPE"
+    echo "  LABEL: ${LABEL:-<none>}"
+    echo "  UUID: $UUID"
+
+    # Determine mount point
+    if [[ -n "$LABEL" ]]; then
+        MOUNT_NAME="$LABEL"
+    else
+        MOUNT_NAME="disk-$UUID"
+    fi
 
     MOUNT_POINT="/mnt/$MOUNT_NAME"
 
-    echo "Mount point will be: $MOUNT_POINT"
+    echo "  MOUNT POINT: $MOUNT_POINT"
 
+    # Debug block (super useful)
+    echo
+    echo "DEBUG:"
+    echo "  SELECTED_DEVICE $NAME"
+    echo "  SELECTED_UUID $UUID"
+    echo "  SELECTED_FSTYPE $FSTYPE"
+    echo "  SELECTED_LABEL $LABEL"
+    echo "  SELECTED_MOUNT $MOUNT_POINT"
+
+    # Persist state (this is the big win)
+    set_state STORAGE_DEVICE "$NAME"
+    set_state STORAGE_UUID "$UUID"
+    set_state STORAGE_FSTYPE "$FSTYPE"
+    set_state STORAGE_LABEL "$LABEL"
+    set_state STORAGE_MOUNT "$MOUNT_POINT"
+
+    # Mount directory
     run_cmd mkdir -p "$MOUNT_POINT"
 
-    # Build fstab entry based on filesystem
-    if [[ "$FS_TYPE" == "ext4" ]]; then
-        FSTAB_ENTRY="UUID=$SELECTED_UUID $MOUNT_POINT ext4 defaults,nofail 0 2"
-    else
-        # ntfs / exfat
-        uid=$(id -u "$USER_NAME")
-        gid=$(id -g "$USER_NAME")
-        FSTAB_ENTRY="UUID=$SELECTED_UUID $MOUNT_POINT $FS_TYPE defaults,nofail,uid=$uid,gid=$gid,umask=022 0 2"
-    fi
+    # Add to fstab if not already present
+    if ! grep -q "$UUID" /etc/fstab 2>/dev/null; then
+        FSTAB_ENTRY="UUID=$UUID $MOUNT_POINT $FSTYPE defaults,nofail 0 2"
 
-    echo "Proposed fstab entry:"
-    echo "$FSTAB_ENTRY"
-
-    if confirm "Add this to /etc/fstab?"; then
-        if ! grep -q "UUID=$SELECTED_UUID" /etc/fstab; then
-            run_cmd bash -c "printf '%s\n' '$FSTAB_ENTRY' >> /etc/fstab"
+        if [[ "$DRY_RUN" == true ]]; then
+            echo "----- [DRY RUN] Would append to /etc/fstab -----"
+            echo "$FSTAB_ENTRY"
+            echo "-----------------------------------------------"
         else
-            echo "Entry already exists in fstab"
+            echo "$FSTAB_ENTRY" | sudo tee -a /etc/fstab > /dev/null
         fi
+    else
+        echo "fstab entry already exists for UUID $UUID"
     fi
 
     # Mount it
-    if confirm "Mount now?"; then
-        if [[ -d "$MOUNT_POINT" && -n "$(ls -A "$MOUNT_POINT" 2>/dev/null)" ]]; then
-            echo "WARNING: $MOUNT_POINT is not empty."
-            echo "Mounting will hide existing files."
-            confirm "Continue anyway?" || return
-        fi
-        run_cmd mount -a
-    fi
+    run_cmd sudo mount -a
 
-    # Fix permissions
-    run_cmd chmod 755 "$MOUNT_POINT"
-    #For persistence so samba knows
-    echo "$MOUNT_POINT" > "$BASE_DIR/mount_point"
-    echo "Storage setup complete at $MOUNT_POINT"
-
-    echo ""
-    echo "Mounted filesystems:"
-    run_cmd df -h | grep "$MOUNT_POINT" || true
+    echo
+    echo "Storage setup complete."
 }

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+. ./phases/storage.sh
+
 # ---------------------------------------
 # Config
 # ---------------------------------------
@@ -12,6 +14,7 @@ MANIFEST="$BASE_DIR/manifest.txt"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEMPLATE_DIR="$SCRIPT_DIR/templates"
 DRY_RUN=true
+STATE_FILE="$BASE_DIR/state.env"
 
 [[ "${1:-}" == "--apply" ]] && DRY_RUN=false
 
@@ -48,7 +51,6 @@ install_pkg() {
 }
 
 run_phase() {
-    . ./phases/storage.sh
 
     local name="$1"
     shift
@@ -61,7 +63,27 @@ run_phase() {
     fi
 }
 
+init_state() {
+    mkdir -p "$BASE_DIR"
+    touch "$STATE_FILE"
+}
 
+set_state() {
+    local key="$1"
+    local value="$2"
+
+    # overwrite existing key if present
+    if grep -q "^${key}=" "$STATE_FILE"; then
+        sed -i "s|^${key}=.*|${key}=\"${value}\"|" "$STATE_FILE"
+    else
+        echo "${key}=\"${value}\"" >> "$STATE_FILE"
+    fi
+}
+
+get_state() {
+    local key="$1"
+    grep "^${key}=" "$STATE_FILE" | cut -d= -f2- | tr -d '"'
+}
 
 append_template() {
     local template="$1"
@@ -91,6 +113,8 @@ fi
 echo "======================================="
 echo "   TheHold Interactive Setup"
 echo "======================================="
+
+init_state
 
 [[ "$DRY_RUN" == true ]] && echo "⚠️  DRY RUN MODE"
 
