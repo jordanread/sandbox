@@ -118,7 +118,7 @@ setup_storage() {
     fi
 
     # Mount it
-    run_cmd sudo mount -a
+    run_cmd mount -a
 
     echo
     echo "Storage setup complete."
