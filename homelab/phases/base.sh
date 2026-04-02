@@ -35,11 +35,11 @@ base_config() {
 select_services() {
     # 1. Define the options: "Tag" "Description" "Initial State"
     local options=(
-        "CNF_STORAGE" "Configure storage options" ON
-        "CNF_SAMBA" "Configure samba shares"     ON
-        "CNF_CADDY" "Configure caddy"    ON
-        "CNF_DOCKER" "Setup docker" ON
-        "CNF_PIHOLE" "Setup pihole"     OFF
+        "STORAGE" "Configure storage options" ON
+        "SAMBA" "Configure samba shares"     ON
+        "CADDY" "Configure caddy"    ON
+        "DOCKER" "Setup docker" ON
+        "PIHOLE" "Setup pihole"     OFF
     )
 
     # 2. Run whiptail checklist
@@ -60,30 +60,36 @@ select_services() {
 
     # 3. Assign variables based on selections
     # We initialize variables as 'false' or empty
-    CNF_STORAGE=false
-    CNF_SAMBA=false
-    CNF_CADDY=false
-    CNF_DOCKER=false
-    CNF_PIHOLE=false
+    INSTALL_STORAGE=false
+    INSTALL_SAMBA=false
+    INSTALL_CADDY=false
+    INSTALL_DOCKER=false
+    INSTALL_PIHOLE=false
 
     # Parse the output (it comes back as "OPT_A" "OPT_C")
     for choice in $choices; do
         case $choice in
-            "\"CNF_STORAGE\"") CNF_STORAGE=true ;;
-            "\"CNF_SAMBA\"") CNF_SAMBA=true ;;
-            "\"CNF_CADDY\"") CNF_CADDY=true ;;
-            "\"CNF_DOCKER\"") CNF_DOCKER=true ;;
-            "\"CNF_PIHOLE\"") CNF_PIHOLE=true ;;
+            "\"STORAGE\"") INSTALL_STORAGE=true ;;
+            "\"SAMBA\"") INSTALL_SAMBA=true ;;
+            "\"CADDY\"") INSTALL_CADDY=true ;;
+            "\"DOCKER\"") INSTALL_DOCKER=true ;;
+            "\"PIHOLE\"") INSTALL_PIHOLE=true ;;
         esac
     done
 
     # 4. Confirmation step
-    echo -e "\n--- Selection Summary ---"
-    echo "Storage: $CNF_STORAGE"
-    echo "Samba:  $CNF_SAMBA"
-    echo "Caddy: $CNF_CADDY"
-    echo "Docker: $CNF_DOCKER"
-    echo "PiHole: $CNF_PIHOLE"
+    echo -e "\n--- Selection Summary (DEBUG) ---"
+    echo "Install & Configure Storage: $INSTALL_STORAGE"
+    echo "Install & Configure Samba:  $INSTALL_SAMBA"
+    echo "Install & Configure Caddy: $INSTALL_CADDY"
+    echo "Install & Configure Docker: $INSTALL_DOCKER"
+    echo "Install & Configure PiHole: $INSTALL_PIHOLE"
+
+    set_state INSTALL_STORAGE $INSTALL_STORAGE
+    set_state INSTALL_SAMBA $INSTALL_SAMBA
+    set_state INSTALL_CADDY $INSTALL_CADDY
+    set_state INSTALL_DOCKER $INSTALL_DOCKER
+    set_state INSTALL_PIHOLE $INSTALL_PIHOLE
 }
 
 # ---------------------------------------
