@@ -2,6 +2,7 @@
 set -euo pipefail
 
 . ./helpers.sh
+. ./phases/base.sh
 . ./phases/storage.sh
 # . ./phases/samba.sh
 # . ./phases/docker.sh
@@ -12,6 +13,7 @@ set -euo pipefail
 # ---------------------------------------
 USER_NAME=$(whoami)
 HOST_NAME=$(hostname)
+REAL_USER="$SUDO_USER"
 HOMELAB_NAME="$HOST_NAME"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEMPLATE_DIR="$SCRIPT_DIR/templates"
@@ -47,21 +49,14 @@ echo "======================================="
 
 base_config
 select_services
-setup_base() {
-    run_cmd apt update || true
-    run_cmd apt full-upgrade -y || true
 
-    for pkg in curl wget htop ufw lsb-release ca-certificates gnupg; do
-        install_pkg "$pkg"
-    done
-}
 # ---------------------------------------
 # Execution
 # ---------------------------------------
 
 run_phase "Base Package Install" setup_base
 run_phase "Storage Setup (Required)" setup_storage
-run_phase "Samba Setup" setup_samba
+# run_phase "Samba Setup" setup_samba
 # run_phase "Docker Setup" setup_docker
 # run_phase "Tailscale Setup" setup_tailscale
 # run_phase "Backup Setup" setup_backup

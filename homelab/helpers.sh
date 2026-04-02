@@ -1,97 +1,59 @@
 # ---------------------------------------
+# State Helpers
+# ---------------------------------------
+init_state() {
+    mkdir -p "$BASE_DIR"
+    touch "$STATE_FILE"
+}
+
+set_state() {
+    local key="$1"
+    local value="$2"
+
+    # overwrite existing key if present
+    if grep -q "^${key}=" "$STATE_FILE"; then
+        sed -i "s|^${key}=.*|${key}=\"${value}\"|" "$STATE_FILE"
+    else
+        echo "${key}=\"${value}\"" >> "$STATE_FILE"
+    fi
+}
+
+get_state() {
+    local key="$1"
+    grep "^${key}=" "$STATE_FILE" | cut -d= -f2- | tr -d '"'
+}
+
+# ---------------------------------------
 # Helpers
 # ---------------------------------------
-base_config() {
-    echo "User: $USER_NAME"
-    echo "Host: $HOST_NAME"
-
-    # if ! confirm "Assuming a homelab name of $HOST_NAME. Keep it?"; then
-    #     read -r -p "Enter new homelab name [$HOMELAB_NAME]: " homelabname
-    #     HOMELAB_NAME=${homelabname:-$HOMELAB_NAME}       
+run_cmd() {
+    local command
+    echo "HERE IS ONE $1"
+    # [[ "$1" == "sudo"  ]] && command="$*" || command="sudo -u "$REAL_USER" $*"
+    # # Need to figure out how to modify it so $* still works
+    # if [[ "$DRY_RUN" == true ]]; then
+    #     echo "[DRY RUN] $command"
+    # else
+    #     "$command"
     # fi
-    confirm_current HOMELAB_NAME "a homelab name"
 
-    BASE_DIR="/opt/$HOMELAB_NAME" # DEFAULT
-    confirm_current BASE_DIR "mission critical storage location"
-
-    # NOW WE CAN START SAVING STATE
-
-    STATE_FILE="$BASE_DIR/state.env"
-    MANIFEST="$BASE_DIR/manifest.txt"
-
-    init_state
-
-
-    echo "Homelab name: $HOMELAB_NAME"
-    echo "Base Dir: $BASE_DIR"
-    set_state HOMELAB_NAME "$HOMELAB_NAME"
-    set_state BASE_DIR "$BASE_DIR"
-
-    run_cmd mkdir -p "$BASE_DIR"
-    run_cmd touch "$MANIFEST"
-    echo "Manifest: $MANIFEST"
-
+    # Need to test this method. The command string is getting created, but throwing an error on sudo mkdir
+    local cmd_array=()
     
-}
-
-select_services() {
-    # 1. Define the options: "Tag" "Description" "Initial State"
-    local options=(
-        "CNF_STORAGE" "Configure storage options" ON
-        "CNF_SAMBA" "Configure samba shares"     ON
-        "CNF_CADDY" "Configure caddy"    ON
-        "CNF_DOCKER" "Setup docker (automatically configures caddy)" ON
-        "CNF_PIHOLE" "Setup pihole"     OFF
-    )
-
-    # 2. Run whiptail checklist
-    # Syntax: whiptail --checklist <text> <height> <width> <list-height> [tag item status]...
-    choices=$(whiptail --title "System Configuration" \
-        --checklist "Use [Space] to select/deselect and [Enter] to confirm:" \
-        15 60 5 \
-        "${options[@]}" \
-        3>&1 1>&2 2>&3)
-
-    # Check if user cancelled (Exit status 0 is Success)
-    exit_status=$?
-    if [ $exit_status -ne 0 ]; then
-        echo "User cancelled or escaped."
-        echo "Exiting..."
-        return 1
+    # 1. Build the array based on whether 'sudo' is present
+    if [[ "$1" == "sudo" ]]; then
+        cmd_array=("$@")
+    else
+        cmd_array=(sudo -u "$REAL_USER" "$@")
     fi
 
-    # 3. Assign variables based on selections
-    # We initialize variables as 'false' or empty
-    CNF_STORAGE=false
-    CNF_SAMBA=false
-    CNF_CADDY=false
-    CNF_DOCKER=false
-    CNF_PIHOLE=false
-
-    # Parse the output (it comes back as "OPT_A" "OPT_C")
-    for choice in $choices; do
-        case $choice in
-            "\"CNF_STORAGE\"") CNF_STORAGE=true ;;
-            "\"CNF_SAMBA\"") CNF_SAMBA=true ;;
-            "\"CNF_CADDY\"") CNF_CADDY=true ;;
-            "\"CNF_PIHOLE\"") CNF_PIHOLE=true ;;
-        esac
-    done
-
-    # 4. Confirmation step
-    echo -e "\n--- Selection Summary ---"
-    echo "Storage: $CNF_STORAGE"
-    echo "Samba:  $CNF_SAMBA"
-    echo "Caddy: $CNF_CADDY"
-    echo "Docker: $CNF_DOCKER"
-    echo "PiHole: $CNF_PIHOLE"
-}
-
-run_cmd() {
+    # 2. Execute or Print
     if [[ "$DRY_RUN" == true ]]; then
-        echo "[DRY RUN] $*"
+        echo "[DRY RUN] ${cmd_array[*]}"
     else
-        "$@"
+        # Executing the array elements individually 
+        echo "Command is $cmd_array[@]"
+        "${cmd_array[@]}"
     fi
 }
 
@@ -140,28 +102,6 @@ run_phase() {
     else
         echo "Skipping $name"
     fi
-}
-
-init_state() {
-    mkdir -p "$BASE_DIR"
-    touch "$STATE_FILE"
-}
-
-set_state() {
-    local key="$1"
-    local value="$2"
-
-    # overwrite existing key if present
-    if grep -q "^${key}=" "$STATE_FILE"; then
-        sed -i "s|^${key}=.*|${key}=\"${value}\"|" "$STATE_FILE"
-    else
-        echo "${key}=\"${value}\"" >> "$STATE_FILE"
-    fi
-}
-
-get_state() {
-    local key="$1"
-    grep "^${key}=" "$STATE_FILE" | cut -d= -f2- | tr -d '"'
 }
 
 append_template() {
