@@ -1,12 +1,3 @@
-setup_base() {
-    run_cmd apt update || true
-    run_cmd apt full-upgrade -y || true
-
-    for pkg in curl wget htop ufw lsb-release ca-certificates gnupg; do
-        install_pkg "$pkg"
-    done
-}
-
 base_config() {
     echo "User: $USER_NAME"
     echo "Host: $HOST_NAME"
@@ -89,4 +80,16 @@ select_services() {
     echo "Caddy: $CNF_CADDY"
     echo "Docker: $CNF_DOCKER"
     echo "PiHole: $CNF_PIHOLE"
+}
+
+# ---------------------------------------
+# Required Packages
+# ---------------------------------------
+install_base_packages() {
+    run_cmd apt update || true
+    run_cmd apt full-upgrade -y || true
+
+    for pkg in curl wget htop ufw lsb-release ca-certificates gnupg; do
+        install_pkg "$pkg"
+    done
 }

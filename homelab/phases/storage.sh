@@ -113,8 +113,8 @@ setup_external_storage() {
             FSTAB_ENTRY="UUID=$UUID $MOUNT_POINT ext4 defaults,nofail 0 2"
         else
             # ntfs / exfat
-            uid=$(id -u "$USER_NAME")
-            gid=$(id -g "$USER_NAME")
+            uid=$(id -u "$REAL_USER")
+            gid=$(id -g "$REAL_USER")
             FSTAB_ENTRY="UUID=$UUID $MOUNT_POINT $FSTYPE defaults,nofail,uid=$uid,gid=$gid,umask=022 0 2"
         fi
 
