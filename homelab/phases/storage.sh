@@ -100,9 +100,7 @@ setup_external_storage() {
     set_state STORAGE_LABEL "$LABEL"
     set_state STORAGE_MOUNT "$MOUNT_POINT"
 
-    # Mount directory
-    run_cmd --root mkdir -p "$MOUNT_POINT"
-    # I THINK I NEED TO CHMOD HERE OR AFTER MOUNTING
+
     # Add to fstab if not already present
     if ! grep -q "$UUID" /etc/fstab 2>/dev/null; then
 
@@ -110,6 +108,7 @@ setup_external_storage() {
         if [[ "$FSTYPE" == "ext4" ]]; then
             FSTAB_ENTRY="UUID=$UUID $MOUNT_POINT ext4 defaults,nofail 0 2"
         else
+            # TODO: Test
             # ntfs / exfat
             uid=$(id -u "$REAL_USER")
             gid=$(id -g "$REAL_USER")
@@ -121,7 +120,10 @@ setup_external_storage() {
             echo "$FSTAB_ENTRY"
             echo "-----------------------------------------------"
         else
-            echo "$FSTAB_ENTRY" | sudo tee -a /etc/fstab > /dev/null
+            echo "$FSTAB_ENTRY" | sudo tee -a /etc/fstab > /dev/null    
+            # Mount directory
+            run_cmd --root mkdir -p "$MOUNT_POINT"
+            # I THINK I NEED TO CHMOD HERE OR AFTER MOUNTING
             # Mount it
             run_cmd --root mount "$MOUNT_POINT"
         fi
