@@ -68,3 +68,5 @@ echo ""
 echo "Setup complete."
 # THIS DOES NOT GET UPDATED. PROBABLY NEED TO CONFIRM THE CORE DIRECTORY
 echo "Manifest: $MANIFEST"
+echo "State: $STATE_FILE"
+cat $STATE_FILE

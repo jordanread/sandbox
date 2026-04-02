@@ -101,7 +101,7 @@ setup_external_storage() {
     set_state STORAGE_MOUNT "$MOUNT_POINT"
 
     # Mount directory
-    run_cmd mkdir -p "$MOUNT_POINT"
+    run_cmd --root mkdir -p "$MOUNT_POINT"
     # I THINK I NEED TO CHMOD HERE OR AFTER MOUNTING
     # Add to fstab if not already present
     if ! grep -q "$UUID" /etc/fstab 2>/dev/null; then
@@ -123,7 +123,7 @@ setup_external_storage() {
         else
             echo "$FSTAB_ENTRY" | sudo tee -a /etc/fstab > /dev/null
             # Mount it
-            run_cmd mount "$MOUNT_POINT"
+            run_cmd --root mount "$MOUNT_POINT"
         fi
     else
         EXISTING_MOUNT=$(grep "$UUID" /etc/fstab 2>/dev/null | awk '{print $2}')

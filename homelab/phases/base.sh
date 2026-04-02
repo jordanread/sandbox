@@ -96,8 +96,8 @@ select_services() {
 # Required Packages
 # ---------------------------------------
 install_base_packages() {
-    run_cmd apt update || true
-    run_cmd apt full-upgrade -y || true
+    run_cmd --root apt update || true
+    run_cmd --root apt full-upgrade -y || true
 
     for pkg in curl wget htop ufw lsb-release ca-certificates gnupg; do
         install_pkg "$pkg"
