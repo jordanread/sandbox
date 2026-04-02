@@ -53,7 +53,12 @@ echo "======================================="
 base_config
 select_services
 run_phase "Base Package Install" install_base_packages
-run_phase "Storage Setup (Required)" setup_storage
+[[ "$(get_state INSTALL_STORAGE)" == "true" ]] && run_phase "Storage Setup" setup_storage
+[[ "$(get_state INSTALL_SAMBA)" == "true" ]]   && run_phase "Samba Setup" setup_samba
+[[ "$(get_state INSTALL_CADDY)" == "true" ]]   && run_phase "Caddy Setup" setup_caddy
+[[ "$(get_state INSTALL_DOCKER)" == "true" ]]  && run_phase "Docker Setup" setup_docker
+[[ "$(get_state INSTALL_PIHOLE)" == "true" ]]  && run_phase "Pi-hole Setup" setup_pihole
+#run_phase "Storage Setup (Required)" setup_storage
 # run_phase "Samba Setup" setup_samba
 # run_phase "Docker Setup" setup_docker
 # run_phase "Tailscale Setup" setup_tailscale
