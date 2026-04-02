@@ -46,14 +46,13 @@ echo "======================================="
 # Required Phases
 # ---------------------------------------
 
-base_config
-select_services
 
 # ---------------------------------------
 # Execution
 # ---------------------------------------
-
-run_phase "Base Package Install" setup_base
+base_config
+select_services
+run_phase "Base Package Install" install_base_packages
 run_phase "Storage Setup (Required)" setup_storage
 # run_phase "Samba Setup" setup_samba
 # run_phase "Docker Setup" setup_docker

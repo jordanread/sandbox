@@ -18,11 +18,15 @@ base_config() {
 
     echo "Homelab name: $HOMELAB_NAME"
     echo "Base Dir: $BASE_DIR"
+
+    set_state USER_NAME "$USER_NAME"
+    set_state HOST_NAME "$HOST_NAME"
+    set_state REAL_USER "$REAL_USER"
     set_state HOMELAB_NAME "$HOMELAB_NAME"
     set_state BASE_DIR "$BASE_DIR"
 
-    run_cmd sudo mkdir -p "$BASE_DIR"
-    run_cmd sudo touch "$MANIFEST"
+    run_cmd --root mkdir -p "$BASE_DIR"
+    run_cmd --root touch "$MANIFEST"
     echo "Manifest: $MANIFEST"
 
     

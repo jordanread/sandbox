@@ -27,33 +27,25 @@ get_state() {
 # Helpers
 # ---------------------------------------
 run_cmd() {
-    local command
-    echo "HERE IS ONE $1"
-    # [[ "$1" == "sudo"  ]] && command="$*" || command="sudo -u "$REAL_USER" $*"
-    # # Need to figure out how to modify it so $* still works
-    # if [[ "$DRY_RUN" == true ]]; then
-    #     echo "[DRY RUN] $command"
-    # else
-    #     "$command"
-    # fi
-
-    # Need to test this method. The command string is getting created, but throwing an error on sudo mkdir
-    local cmd_array=()
-    
-    # 1. Build the array based on whether 'sudo' is present
-    if [[ "$1" == "sudo" ]]; then
-        cmd_array=("$@")
-    else
-        cmd_array=(sudo -u "$REAL_USER" "$@")
+    local as_root=false
+    if [[ "${1:-}" == "--root" ]]; then
+        as_root=true
+        shift
     fi
 
-    # 2. Execute or Print
     if [[ "$DRY_RUN" == true ]]; then
-        echo "[DRY RUN] ${cmd_array[*]}"
+        if [[ "$as_root" == true ]]; then
+            echo "[DRY RUN] [root] $*"
+        else
+            echo "[DRY RUN] [user:$REAL_USER] $*"
+        fi
+        return 0
+    fi
+
+    if [[ "$as_root" == true ]]; then
+        "$@"
     else
-        # Executing the array elements individually 
-        echo "Command is $cmd_array[@]"
-        "${cmd_array[@]}"
+        sudo -u "$REAL_USER" "$@"
     fi
 }
 
