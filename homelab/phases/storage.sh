@@ -78,9 +78,7 @@ setup_external_storage() {
         MOUNT_NAME="disk-$UUID"
     fi
 
-
-    read -r -p "Enter mount name if you want to change it [/mnt/$MOUNT_NAME]: " mntName
-    MOUNT_NAME=${mntName:-$MOUNT_NAME}
+    confirm_current MOUNT_NAME "a mount name"
 
     MOUNT_POINT="/mnt/$MOUNT_NAME"
 
@@ -104,7 +102,7 @@ setup_external_storage() {
 
     # Mount directory
     run_cmd mkdir -p "$MOUNT_POINT"
-
+    # I THINK I NEED TO CHMOD HERE OR AFTER MOUNTING
     # Add to fstab if not already present
     if ! grep -q "$UUID" /etc/fstab 2>/dev/null; then
 
@@ -124,13 +122,18 @@ setup_external_storage() {
             echo "-----------------------------------------------"
         else
             echo "$FSTAB_ENTRY" | sudo tee -a /etc/fstab > /dev/null
+            # Mount it
+            run_cmd mount "$MOUNT_POINT"
         fi
     else
-        echo "fstab entry already exists for UUID $UUID"
+        EXISTING_MOUNT=$(grep "$UUID" /etc/fstab 2>/dev/null | awk '{print $2}')
+        echo "fstab entry already exists for UUID $UUID and has a mount point of $EXISTING_MOUNT"
+        echo "Please delete the following line from /etc/fstab if you know what you are doing, and restart the script"
+        echo $(grep "$UUID" /etc/fstab 2>/dev/null)
+        echo "Exiting..."
+        exit 1
     fi
 
-    # Mount it
-    run_cmd mount -a
 
 
     echo
